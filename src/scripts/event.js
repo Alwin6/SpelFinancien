@@ -1,46 +1,5 @@
-// Voor nu wordt er gebruikt gemaakt van een array voor de events om de logica uit te voeren. Dit kan eventueel later vervangen met iets anders.
-const events = [
-    {
-        id: 0,
-        name: "Speelgoed verkopen",
-        description: "Je hebt een oud speelgoed gevonden dat je niet meer gebruikt, en je gaat het verkopen",
-        choices: [
-            { text: "Verkoop het speelgoed online" },
-            { text: "Verkoop het speelgoed op een rommelmarkt" },
-            { text: "Geef het weg aan een vriend" },
-            { text: "Wachten met verkopen, misschien wordt het later meer waard" }
-        ]
-    },
-    {
-        id: 1,
-        name: "Klusjes doen in de tuin",
-        description: "Je hebt een paar klusjes in de tuin en gaat dit uitvoeren, hoe ga je dit doen en wat ga je ervoor vragen?",
-        choices: [
-            { text: "Vraag een vast bedrag per uur voor het werk" },
-            { text: "Vraag een vast bedrag voor het hele werk" },
-        ]
-    },
-    {
-        id: 2,
-        name: "Beleggen in aandelen",
-        description: "Je hebt wat geld over en je wilt dit investeren in aandelen. Hoe ga je dit doen?",
-        choices: [
-            { text: "Beleg in een enkel aandeel" },
-            { text: "Beleg in een aandelenfonds" },
-            { text: "Beleg in een mix van aandelen en obligaties" }
-        ]
-    },
-    {
-        id: 3,
-        name: "Impulsieve aankoop",
-        description: "Je ziet een impulsieve aankoop die je wilt doen, maar je weet niet zeker of het een goede beslissing is. Wat ga je doen?",
-        choices: [
-            { text: "Doe de aankoop" },
-            { text: "Verzamel meer informatie" },
-            { text: "Zet de aankoop uit" }
-        ]
-    }
-]
+// Variabele voor de events, wordt gevuld bij lade van de json
+let events = [];
 
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
@@ -93,9 +52,31 @@ function selectChoice(event, choice) {
     // Misschien later logica toevoegen over gevolgen, bijvoorbeeld leerling krijgt of verliest geld.
 }
 
-// Koppel de knoppen aan het event waar naar verwezen wordt.
-document.querySelectorAll(".choice-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        triggerEvent(Number(button.dataset.eventId));
+// Fetcht de json met events
+async function loadEvents() {
+    const response = await fetch("events.json");
+
+    if (!response.ok) {
+        throw new Error("Events konden niet geladen worden (status " + response.status + ")");
+    }
+
+    return response.json();
+}
+
+// Initialiaseren van de events en toevoegen aan de knoppen
+async function init() {
+    try {
+        events = await loadEvents();
+    } catch (error) {
+        showMessages("Events laden mislukt: " + error.message);
+        return;
+    }
+
+    document.querySelectorAll(".choice-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            triggerEvent(Number(button.dataset.eventId));
+        });
     });
-});
+}
+
+init();
