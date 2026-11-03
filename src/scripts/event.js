@@ -1,15 +1,23 @@
-// Variabele voor de events, wordt gevuld bij lade van de json
+// Variabele voor de events, wordt gevuld bij laden van de json
 let events = [];
+
+// let points = 0;
 
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
 
+// Kiest een event uit de json lijst en koppelt aan de knop
+function fetchEvent() {
+    const randomIndex = Math.floor(Math.random() * events.length);
+    return events[randomIndex];
+}
+
 // Zoek event op met id en toon de inhoud van het event met de keuzes
-function triggerEvent(eventId) {
-    const event = events.find(e => e.id === eventId);
+function triggerEvent() {
+    const event = fetchEvent();
 
     if (!event) {
-        showMessages("Event " + eventId + "bestaat niet");
+        showMessages("Geen events beschikbaar.");
         return;
     }
 
@@ -26,7 +34,7 @@ function triggerEvent(eventId) {
     eventDisplay.appendChild(title);
     eventDisplay.appendChild(description);
 
-    // 1 knop per keuze
+    // Knoppen voor de keuzes aanmaken en laten zien
     event.choices.forEach(choice => {
         const button = document.createElement("button");
         button.classList.add("choice-btn");
@@ -52,6 +60,8 @@ function selectChoice(event, choice) {
     // Misschien later logica toevoegen over gevolgen, bijvoorbeeld leerling krijgt of verliest geld.
 }
 
+// function resetEvent() {}
+
 // Fetcht de json met events
 async function loadEvents() {
     const response = await fetch("events.json");
@@ -63,7 +73,7 @@ async function loadEvents() {
     return response.json();
 }
 
-// Initialiaseren van de events en toevoegen aan de knoppen
+// Initialiaseren van de events en toevoegen aan de knop
 async function init() {
     try {
         events = await loadEvents();
@@ -72,11 +82,7 @@ async function init() {
         return;
     }
 
-    document.querySelectorAll(".choice-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            triggerEvent(Number(button.dataset.eventId));
-        });
-    });
+    document.getElementById("event-btn").addEventListener("click", triggerEvent);
 }
 
 init();
