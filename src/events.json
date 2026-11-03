@@ -62,5 +62,37 @@
                 "text": "Zet de aankoop uit"
             }
         ]
+    },
+    {
+        "id": 4,
+        "name": "Prijsstijging van een product",
+        "description": "Je hebt een product dat je wilt kopen, maar de prijs is gestegen. Wat ga je doen?",
+        "choices": [
+            {
+                "text": "Koop het product ondanks de prijsstijging"
+            },
+            {
+                "text": "Wacht tot de prijs weer daalt"
+            },
+            {
+                "text": "Zoek naar een goedkoper alternatief"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Geld lenen van je ouders",
+        "description": "Je wilt iets kopen, maar je hebt net niet genoeg geld. Je overweegt om geld te lenen van je ouders. Wat ga je doen?",
+        "choices": [
+            {
+                "text": "Vraag het geld van je ouders"
+            },
+            {
+                "text": "Geen geld vragen en wachten tot je het zelf kunt kopen"
+            },
+            {
+                "text": "Bespreek met je ouders of ze je kunnen helpen op een andere manier"
+            }
+        ]
     }
 ]
