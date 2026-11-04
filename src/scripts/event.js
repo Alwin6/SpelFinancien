@@ -1,10 +1,11 @@
 // Variabele voor de events, wordt gevuld bij laden van de json
 let events = [];
 
-// let points = 0;
+let points = 0;
 
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
+const pointsDisplay = document.getElementById("points");
 
 // Kiest een event uit de json lijst en koppelt aan de knop
 function fetchEvent() {
@@ -49,18 +50,21 @@ function showMessages(message) {
     messageDisplay.textContent = message;
 }
 
+// Wijzigt het aantal punten van de speler
+function changePoints(amount) {
+    points += amount;
+    pointsDisplay.textContent = points;
+}
+
 // Wordt aangeroepen wanneer de leerling een keuze maakt
 function selectChoice(event, choice) {
+    changePoints(choice.points);
     showMessages("Je hebt gekozen voor: " + choice.text);
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
         button.disabled = true;
     });
-
-    // Misschien later logica toevoegen over gevolgen, bijvoorbeeld leerling krijgt of verliest geld.
 }
-
-// function resetEvent() {}
 
 // Fetcht de json met events
 async function loadEvents() {
