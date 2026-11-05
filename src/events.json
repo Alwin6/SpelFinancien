@@ -1,0 +1,134 @@
+[
+    {
+        "id": 0,
+        "name": "Speelgoed verkopen",
+        "description": "Je hebt een oud speelgoed gevonden dat je niet meer gebruikt, en je gaat het verkopen",
+        "choices": [
+            {
+                "text": "Verkoop het speelgoed online",
+                "result": "Je hebt het speelgoed online verkocht en 20 euro verdiend!",
+                "points": 20
+            },
+            {
+                "text": "Verkoop het speelgoed op een rommelmarkt",
+                "result": "Je hebt het speelgoed op een rommelmarkt verkocht en 15 euro verdiend!",
+                "points": 15
+            },
+            {
+                "text": "Geef het weg aan een vriend",
+                "result": "Je hebt het speelgoed weggegeven aan een vriend!",
+                "points": 0
+            },
+            {
+                "text": "Wachten met verkopen, misschien wordt het later meer waard",
+                "result": "Je hebt besloten om te wachten met verkopen, en later is het speelgoed meer waard!",
+                "points": 0
+            }
+        ]
+    },
+    {
+        "id": 1,
+        "name": "Klusjes doen in de tuin",
+        "description": "Je hebt een paar klusjes in de tuin en gaat dit uitvoeren, hoe ga je dit doen en wat ga je ervoor vragen?",
+        "choices": [
+            {
+                "text": "Vraag een vast bedrag per uur voor het werk",
+                "result": "Je hebt een vast bedrag per uur gevraagd en verdiend 10 euro per uur!",
+                "points": 10
+            },
+            {
+                "text": "Vraag een vast bedrag voor het hele werk",
+                "result": "Je hebt een vast bedrag voor het hele werk gevraagd en verdiend 50 euro!",
+                "points": 50
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Beleggen in aandelen",
+        "description": "Je hebt wat geld over en je wilt dit investeren in aandelen. Hoe ga je dit doen?",
+        "choices": [
+            {
+                "text": "Beleg in een enkel aandeel",
+                "result": "Je hebt geïnvesteerd in een enkel aandeel en het is gestegen in waarde, je hebt 25 euro verdiend!",
+                "points": 25
+            },
+            {
+                "text": "Beleg in een aandelenfonds",
+                "result": "Je hebt geïnvesteerd in een aandelenfonds en het is gestegen in waarde, je hebt 45 euro verdiend!",
+                "points": 45
+            },
+            {
+                "text": "Beleg in een mix van aandelen en obligaties",
+                "result": "Je hebt geïnvesteerd in een mix van aandelen en obligaties, alleen de markt is gedaald en je hebt 10 euro verloren!",
+                "points": -10
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Impulsieve aankoop",
+        "description": "Je ziet een impulsieve aankoop die je wilt doen, maar je weet niet zeker of het een goede beslissing is. Wat ga je doen?",
+        "choices": [
+            {
+                "text": "Doe de aankoop",
+                "result": "Je hebt de aankoop uitgevoerd en het heeft je 15 gekost!",
+                "points": -15
+            },
+            {
+                "text": "Verzamel meer informatie",
+                "result": "Je hebt meer informatie verzameld en kwam er achter dat het verkocht kan worden voor 18 euro!",
+                "points": 18
+            },
+            {
+                "text": "Zet de aankoop uit",
+                "result": "Je hebt de aankoop uitgesteld en hebt geen geld verloren of verdiend!",
+                "points": 0
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Prijsstijging van een product",
+        "description": "Je hebt een product dat je wilt kopen, maar de prijs is gestegen. Wat ga je doen?",
+        "choices": [
+            {
+                "text": "Koop het product ondanks de prijsstijging",
+                "result": "Je hebt het product gekocht ondanks de prijsstijging en het heeft je 12 gekost!",
+                "points": -12
+            },
+            {
+                "text": "Wacht tot de prijs weer daalt",
+                "result": "Je hebt gewacht tot de prijs weer daalde en het product gekocht voor 11 euro!",
+                "points": -11
+            },
+            {
+                "text": "Zoek naar een goedkoper alternatief",
+                "result": "Je hebt geen goedkoper alternatief gevonden",
+                "points": 0
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Geld lenen van je ouders",
+        "description": "Je wilt iets kopen, maar je hebt net niet genoeg geld. Je overweegt om geld te lenen van je ouders. Wat ga je doen?",
+        "choices": [
+            {
+                "text": "Vraag het geld van je ouders",
+                "result": "Je hebt geld gevraagd van je ouders en ze hebben je 15 euro geleend! Maar je moet het later terugbetalen.",
+                "points": 15
+            },
+            {
+                "text": "Geen geld vragen en wachten tot je het zelf kunt kopen",
+                "result": "Je hebt besloten om geen geld te vragen en te wachten tot je het zelf kunt kopen. Je hebt geen geld verloren of verdiend!",
+                "points": 0
+            },
+            {
+                "text": "Bespreek met je ouders of ze je kunnen helpen op een andere manier",
+                "result": "Je hebt met je ouders besproken of ze je kunnen helpen op een andere manier en ze hebben je geholpen door je klusjes te laten doen voor extra geld. Je hebt 10 euro verdiend!",
+                "points": 10
+            }
+        ]
+    }
+]
