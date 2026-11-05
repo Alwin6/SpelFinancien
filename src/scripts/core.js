@@ -26,6 +26,15 @@ function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+function createGameCode() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i=0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+}
+
 function formatEuro(amount) {
     return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
 }

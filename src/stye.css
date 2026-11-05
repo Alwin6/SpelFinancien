@@ -215,6 +215,14 @@ small {
     background: #f1f5f9;
 }
 
+.game-code{
+    font-family: Consolas, monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing:0.2em;
+    text-transform: uppercase;
+}
+
 @media (max-width: 600px) {
     .field-row {
         flex-direction: column;

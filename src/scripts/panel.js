@@ -82,6 +82,7 @@ function createGame(event) {
 
     const game = {
         id: createId(),
+        code: createGameCode(),
         name: name,
         status: GAME_STATUS.CREATED,
         startBalance: startBalance,
@@ -97,6 +98,7 @@ function createGame(event) {
 
 function showOverview(game) {
     document.getElementById("overview-name").textContent = game.name;
+    document.getElementById("overview-code").textContent = game.code;
     document.getElementById("overview-rounds").textContent = game.roundCount;
     document.getElementById("overview-balance").textContent = formatEuro(game.startBalance);
     document.getElementById("overview-date").textContent = formatDate(game.createdAt);
