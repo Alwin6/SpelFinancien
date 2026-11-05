@@ -57,9 +57,9 @@ function changePoints(amount) {
 }
 
 // Wordt aangeroepen wanneer de leerling een keuze maakt
-function selectChoice(event, choice) {
+function selectChoice(choice) {
     changePoints(choice.points);
-    showMessages("Je hebt gekozen voor: " + choice.text);
+    showMessages("Het resultaat: " + choice.result);
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
         button.disabled = true;
