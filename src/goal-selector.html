@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Goal Selector</title>
+    <style>
+        :root {
+            --goal-width: 12rem;
+            --goal-height: 7rem;
+            --goal-gap: 0.75rem;
+            --goal-columns: 3;
+            --goals-window-height: 24rem;
+        }
+
+        #goal-window {
+            width: fit-content;
+            max-width: calc(100vw - 2rem);
+            height: var(--goals-window-height);
+            overflow: auto;
+        }
+
+        #goals {
+            display: grid;
+            grid-template-columns: repeat(var(--goal-columns), var(--goal-width));
+            gap: var(--goal-gap);
+            width: max-content;
+        }
+
+        .goal-box {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: var(--goal-width);
+            height: var(--goal-height);
+            padding: 0.75rem;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .goal-box[aria-pressed="true"] {
+            background: #dceeff;
+        }
+    </style>
+</head>
+<body>
+    <section id="goal-window" aria-label="Goals">
+        <div id="goals" aria-label="Select goals"></div>
+    </section>
+    <button id="confirm" type="button">Confirm</button>
+    <h2>Selected goals</h2>
+    <pre id="selected-goals">No goals selected.</pre>
+    <h2>Confirmed goals</h2>
+    <pre id="confirmed-goals">No goals confirmed.</pre>
+    <script src="scripts/goal-selector.js"></script>
+</body>
+</html>
