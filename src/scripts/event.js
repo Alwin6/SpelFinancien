@@ -40,7 +40,7 @@ function triggerEvent() {
         const button = document.createElement("button");
         button.classList.add("choice-btn");
         button.textContent = choice.text;
-        button.addEventListener("click", () => selectChoice(event, choice));
+        button.addEventListener("click", () => selectChoice(choice));
         eventDisplay.appendChild(button);
     });
 }
