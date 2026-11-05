@@ -1,3 +1,231 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
-    background-color: blue;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #eef2f7;
+    color: #1f2937;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.container-narrow {
+    max-width: 420px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+h1 {
+    color: #1e3a8a;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Form */
+.field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+    flex: 1;
+}
+
+.field-row {
+    display: flex;
+    gap: 1rem;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+input,
+textarea,
+select {
+    padding: 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+    background: #ffffff;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid #3b82f6;
+    border-color: transparent;
+}
+
+small {
+    color: #64748b;
+    margin-top: 0.3rem;
+}
+
+.error-message {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 0.75rem;
+    border-radius: 6px;
+}
+
+/* Buttons */
+.btn {
+    padding: 0.7rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #1f2937;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e1;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* Login tabs */
+.tabs {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 0.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.tab {
+    flex: 1;
+    padding: 0.6rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #ffffff;
+    color: #1e3a8a;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Overview */
+.confirmation {
+    background: #dcfce7;
+    color: #166534;
+    padding: 0.75rem;
+    border-radius: 6px;
+}
+
+.game-details {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0.4rem 1rem;
+}
+
+.game-details dt {
+    font-weight: 600;
+}
+
+.game-details dd {
+    margin: 0;
+}
+
+.status {
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status-created {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-started {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-finished {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    text-align: left;
+    padding: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table th {
+    background: #f1f5f9;
+}
+
+.game-code{
+    font-family: Consolas, monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing:0.2em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+    .field-row {
+        flex-direction: column;
+        gap: 0;
+    }
 }
