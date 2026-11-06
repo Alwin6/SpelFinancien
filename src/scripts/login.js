@@ -15,11 +15,13 @@ document.getElementById("clear-data-button").addEventListener("click", () => {
     window.location.reload();
 });
 
+/** @param {string} text */
 function showError(text) {
     loginError.textContent = text;
     loginError.hidden = false;
 }
 
+/** @param {GameRole} role */
 function switchRole(role) {
     tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.role === role));
     studentForm.hidden = role !== GAME_ROLE.STUDENT;

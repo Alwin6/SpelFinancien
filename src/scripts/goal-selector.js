@@ -7,6 +7,11 @@ const goalBoxes = new Map();
 const selectedGoalIds = new Set();
 const MAX_SELECTED_GOALS = 3;
 
+/** @typedef {{id: string | number, name: string, price: string | number}} Goal */
+
+/** @param {Goal} goal
+ * @returns {boolean} Whether the goal was added.
+ */
 function addGoal(goal)
 {
     if (goal === null || typeof goal !== "object")
@@ -67,11 +72,15 @@ function addGoal(goal)
     return true;
 }
 
+/** @returns {Goal[]} */
 function getSelectedGoals()
 {
     return Array.from(selectedGoalIds, id => goalsById.get(id));
 }
 
+/** @param {(string | number)[]} goalIds
+ * @returns {boolean} Whether the selection was updated.
+ */
 function setGoalsSelection(goalIds)
 {
     if (!Array.isArray(goalIds))
@@ -111,11 +120,15 @@ function setGoalsSelection(goalIds)
     return true;
 }
 
+/** @returns {Goal[]} */
 function getGoals()
 {
     return Array.from(goalsById.values());
 }
 
+/** @param {string | number} id
+ * @returns {boolean} Whether the goal was removed.
+ */
 function removeGoal(id)
 {
     const goalId = String(id);

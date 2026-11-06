@@ -1,4 +1,8 @@
 // Variabele voor de events, wordt gevuld bij laden van de json
+/** @typedef {{text: string, result: string, points: number}} EventChoice */
+/** @typedef {{id: number, name: string, description: string, choices: EventChoice[]}} GameEvent */
+
+/** @type {GameEvent[]} */
 let events = [];
 
 let points = 0;
@@ -7,15 +11,17 @@ const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
 const pointsDisplay = document.getElementById("points");
 
-// Kiest een event uit de json lijst en koppelt aan de knop
-function fetchEvent() {
+/** Picks a random event from the loaded event list.
+ * @returns {GameEvent | undefined}
+ */
+function fetchRandomEvent() {
     const randomIndex = Math.floor(Math.random() * events.length);
     return events[randomIndex];
 }
 
-// Zoek event op met id en toon de inhoud van het event met de keuzes
+/** Displays a random event and its available choices. */
 function triggerEvent() {
-    const event = fetchEvent();
+    const event = fetchRandomEvent();
 
     if (!event) {
         showMessages("Geen events beschikbaar.");
@@ -45,20 +51,26 @@ function triggerEvent() {
     });
 }
 
-// Toont de melding aan de speler
+/** Shows a message to the player.
+ * @param {string} message
+ */
 function showMessages(message) {
     messageDisplay.textContent = message;
 }
 
-// Wijzigt het aantal punten van de speler
-function changePoints(amount) {
+/** Adds an amount to the player's points.
+ * @param {number} amount
+ */
+function addPoints(amount) {
     points += amount;
     pointsDisplay.textContent = points;
 }
 
-// Wordt aangeroepen wanneer de leerling een keuze maakt
+/** Applies the result of the player's choice.
+ * @param {EventChoice} choice
+ */
 function selectChoice(choice) {
-    changePoints(choice.points);
+    addPoints(choice.points);
     showMessages("Het resultaat: " + choice.result);
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
@@ -66,7 +78,9 @@ function selectChoice(choice) {
     });
 }
 
-// Fetcht de json met events
+/** Fetches the event data from events.json.
+ * @returns {Promise<GameEvent[]>}
+ */
 async function loadEvents() {
     const response = await fetch("events.json");
 
@@ -77,7 +91,7 @@ async function loadEvents() {
     return response.json();
 }
 
-// Initialiaseren van de events en toevoegen aan de knop
+/** Loads events and connects the event button. */
 async function init() {
     try {
         events = await loadEvents();

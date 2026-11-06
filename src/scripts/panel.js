@@ -14,6 +14,7 @@ document.querySelectorAll("#round-count, #overview-rounds").forEach(input => {
     input.max = MAX_ROUNDS;
 });
 
+/** @param {string[]} errors */
 function showErrors(errors) {
     if (errors.length === 0) {
         errorMessage.hidden = true;
@@ -55,6 +56,7 @@ function createGame(event) {
     showOverview(window.game);
 }
 
+/** @param {Game} game */
 function showOverview(game) {
     const editable = game.status === GAME_STATUS.CREATED;
     document.getElementById("overview-name").value = game.name;
@@ -97,6 +99,7 @@ function showOverview(game) {
     overviewSection.hidden = false;
 }
 
+/** @returns {boolean} Whether the changes were saved. */
 function saveOverviewChanges() {
     const nameInput = document.getElementById("overview-name");
     const roundCountInput = document.getElementById("overview-rounds");
