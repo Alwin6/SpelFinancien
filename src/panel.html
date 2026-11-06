@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Financial Game – Teacher Panel</title>
+    <title>Financial Game - Teacher Panel</title>
     <link rel="stylesheet" href="stye.css">
 </head>
 <body>
     <main class="container">
         <header class="page-header">
-            <h1>Financial Game – Teacher Panel</h1>
+            <h1>Financial Game - Teacher Panel</h1>
             <button id="logout-button" class="btn btn-secondary">Log out</button>
         </header>
 
@@ -17,55 +17,52 @@
         <section id="create-game" class="card">
             <h2>Create a new game</h2>
 
-            <form id="game-form" novalidate>
+            <form id="game-form">
                 <div class="field">
                     <label for="game-name">Game name</label>
-                    <input type="text" id="game-name" placeholder="E.g. Class 3B – term 2" required>
+                    <input type="text" id="game-name" placeholder="E.g. Class 3B - term 2" required>
                 </div>
 
                 <div class="field-row">
                     <div class="field">
                         <label for="start-balance">Starting balance per student (€)</label>
-                        <input type="number" id="start-balance" min="0" step="0.01" value="1000" required>
+                        <input type="number" id="start-balance" step="1" value="1000" required>
                     </div>
 
                     <div class="field">
                         <label for="round-count">Number of rounds</label>
-                        <input type="number" id="round-count" min="1" max="52" value="10" required>
+                        <input type="number" id="round-count" value="10" step="1" required>
                     </div>
-                </div>
-
-                <div class="field">
-                    <label for="students">Student list</label>
-                    <textarea id="students" rows="8" placeholder="One student per line, e.g.&#10;John Smith&#10;Emma Brown, 1500"></textarea>
-                    <small>One name per line. Different balance for a student? Type: <code>Name, amount</code></small>
                 </div>
 
                 <p id="error-message" class="error-message" hidden></p>
 
-                <button type="submit" class="btn btn-primary">Create game</button>
+                <button type="submit" class="btn btn-primary">Create game and share the code</button>
             </form>
         </section>
 
-        <!-- Confirmation and overview -->
+        <!-- Game overview -->
         <section id="game-overview" class="card" hidden>
-            <div class="confirmation">
-                ✔ The game <strong id="overview-name"></strong> has been created. Share the game code with your students.
-            </div>
-
-            <h2>Overview</h2>
+            <h2>Game overview</h2>
             <dl class="game-details">
+                <dt>Game name</dt>
+                <dd><input type="text" id="overview-name" maxlength="100" required></dd>
                 <dt>Game code</dt>
-                <dd><span id="overview-code" class="game-code"></span></dd>
+                <dd>
+                    <span id="overview-code" class="game-code"></span>
+                    <button type="button" id="copy-game-code" class="copy-button" aria-label="Copy game code" title="Copy game code">⧉</button>
+                </dd>
                 <dt>Status</dt>
                 <dd><span id="overview-status" class="status"></span></dd>
                 <dt>Number of rounds</dt>
-                <dd id="overview-rounds"></dd>
+                <dd><input type="number" id="overview-rounds" step="1" required></dd>
                 <dt>Default starting balance</dt>
-                <dd id="overview-balance"></dd>
+                <dd><input type="number" id="overview-balance" step="1" required></dd>
                 <dt>Created on</dt>
                 <dd id="overview-date"></dd>
             </dl>
+
+            <p id="overview-error" class="error-message" hidden></p>
 
             <h3>Participants (<span id="overview-count"></span>)</h3>
             <table class="table">
@@ -80,6 +77,7 @@
             </table>
 
             <div class="buttons">
+                <button id="save-changes-button" class="btn btn-secondary">Save changes</button>
                 <button id="start-button" class="btn btn-primary">Start game</button>
                 <button id="new-button" class="btn btn-secondary">Create new game</button>
             </div>

@@ -6,50 +6,13 @@ const form = document.getElementById("game-form");
 const errorMessage = document.getElementById("error-message");
 const createSection = document.getElementById("create-game");
 const overviewSection = document.getElementById("game-overview");
+const MIN_ROUNDS = 1;
+const MAX_ROUNDS = 52;
 
-// Convert the student list (text) into a list of participants
-function parseStudents(text, defaultBalance) {
-    const lines = text.split("\n").map(l => l.trim()).filter(l => l !== "");
-    const participants = [];
-    const errors = [];
-
-    lines.forEach((line, index) => {
-        const parts = line.split(",").map(p => p.trim());
-        const name = parts[0];
-        let balance = defaultBalance;
-
-        if (parts.length > 1 && parts[1] !== "") {
-            balance = parseFloat(parts[1].replace(",", "."));
-            if (isNaN(balance) || balance < 0) {
-                errors.push(`Line ${index + 1}: invalid balance for "${name}".`);
-                return;
-            }
-        }
-
-        const alreadyExists = participants.some(p => p.name.toLowerCase() === name.toLowerCase());
-        if (alreadyExists) {
-            errors.push(`"${name}" appears more than once in the list.`);
-            return;
-        }
-
-        participants.push({ id: createId(), name: name, balance: balance });
-    });
-
-    return { participants, errors };
-}
-
-function validate(name, startBalance, roundCount, participants) {
-    const errors = [];
-
-    if (name === "") errors.push("Enter a name for the game.");
-    if (isNaN(startBalance) || startBalance < 0) errors.push("The starting balance must be 0 or higher.");
-    if (!Number.isInteger(roundCount) || roundCount < 1 || roundCount > 52) {
-        errors.push("The number of rounds must be between 1 and 52.");
-    }
-    if (participants.length < 1) errors.push("Add at least one student.");
-
-    return errors;
-}
+document.querySelectorAll("#round-count, #overview-rounds").forEach(input => {
+    input.min = MIN_ROUNDS;
+    input.max = MAX_ROUNDS;
+});
 
 function showErrors(errors) {
     if (errors.length === 0) {
@@ -72,15 +35,8 @@ function createGame(event) {
     const name = document.getElementById("game-name").value.trim();
     const startBalance = parseFloat(document.getElementById("start-balance").value);
     const roundCount = parseInt(document.getElementById("round-count").value, 10);
-    const studentsText = document.getElementById("students").value;
 
-    const result = parseStudents(studentsText, startBalance);
-    const errors = result.errors.concat(validate(name, startBalance, roundCount, result.participants));
-
-    showErrors(errors);
-    if (errors.length > 0) return;
-
-    const game = {
+    window.game = {
         id: createId(),
         code: createGameCode(),
         name: name,
@@ -89,20 +45,29 @@ function createGame(event) {
         roundCount: roundCount,
         currentRound: 0,
         createdAt: new Date().toISOString(),
-        participants: result.participants
+        participants: []
     };
 
-    saveGame(game);
-    showOverview(game);
+    if (!saveGame()) {
+        showErrors(["Could not save the game. Check browser storage and try again."]);
+        return;
+    }
+    showOverview(window.game);
 }
 
 function showOverview(game) {
-    document.getElementById("overview-name").textContent = game.name;
+    const editable = game.status === GAME_STATUS.CREATED;
+    document.getElementById("overview-name").value = game.name;
     document.getElementById("overview-code").textContent = game.code;
-    document.getElementById("overview-rounds").textContent = game.roundCount;
-    document.getElementById("overview-balance").textContent = formatEuro(game.startBalance);
+    document.getElementById("overview-rounds").value = game.roundCount;
+    document.getElementById("overview-balance").value = game.startBalance;
     document.getElementById("overview-date").textContent = formatDate(game.createdAt);
     document.getElementById("overview-count").textContent = game.participants.length;
+    document.getElementById("overview-name").disabled = !editable;
+    document.getElementById("overview-rounds").disabled = !editable;
+    document.getElementById("overview-balance").disabled = !editable;
+    document.getElementById("save-changes-button").disabled = !editable;
+    document.getElementById("overview-error").hidden = true;
 
     const status = document.getElementById("overview-status");
     status.textContent = game.status;
@@ -132,13 +97,63 @@ function showOverview(game) {
     overviewSection.hidden = false;
 }
 
-function startGame() {
-    const game = loadGame();
-    if (!game || game.status !== GAME_STATUS.CREATED) return;
+function saveOverviewChanges() {
+    const nameInput = document.getElementById("overview-name");
+    const roundCountInput = document.getElementById("overview-rounds");
+    const balanceInput = document.getElementById("overview-balance");
+    if (!nameInput.reportValidity() || !roundCountInput.reportValidity() || !balanceInput.reportValidity()) return false;
 
-    game.status = GAME_STATUS.STARTED;
-    game.currentRound = 1;
-    saveGame(game);
+    const updatedGame = {
+        ...window.game,
+        name: nameInput.value.trim(),
+        roundCount: Number(roundCountInput.value),
+        startBalance: Number(balanceInput.value)
+    };
+    const overviewError = document.getElementById("overview-error");
+
+    const previousGame = window.game;
+    window.game = updatedGame;
+    if (!saveGame()) {
+        window.game = previousGame;
+        overviewError.textContent = "Could not save changes.";
+        overviewError.hidden = false;
+        return false;
+    }
+
+    showOverview(window.game);
+    return true;
+}
+
+document.getElementById("copy-game-code").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    try {
+        await navigator.clipboard.writeText(window.game.code);
+        button.textContent = "✓";
+        button.title = "Copied";
+        setTimeout(() => {
+            button.textContent = "⧉";
+            button.title = "Copy game code";
+        }, 1500);
+    } catch (error) {
+        console.error("Could not copy game code.", error);
+    }
+});
+
+function startGame() {
+    if (!window.game || window.game.status !== GAME_STATUS.CREATED) return;
+    if (!saveOverviewChanges()) return;
+
+    window.game.status = GAME_STATUS.STARTED;
+    window.game.currentRound = 1;
+    if (!saveGame()) {
+        window.game.status = GAME_STATUS.CREATED;
+        window.game.currentRound = 0;
+        const overviewError = document.getElementById("overview-error");
+        overviewError.textContent = "Could not save the game.";
+        overviewError.hidden = false;
+        return;
+    }
+    showErrors([]);
     showOverview(game);
 }
 
@@ -154,11 +169,11 @@ function newGame() {
 
 form.addEventListener("submit", createGame);
 document.getElementById("start-button").addEventListener("click", startGame);
+document.getElementById("save-changes-button").addEventListener("click", saveOverviewChanges);
 document.getElementById("new-button").addEventListener("click", newGame);
 document.getElementById("logout-button").addEventListener("click", logOut);
 
 // If a game already exists, show the overview right away
-const existingGame = loadGame();
-if (existingGame) {
-    showOverview(existingGame);
+if (window.game) {
+    showOverview(window.game);
 }

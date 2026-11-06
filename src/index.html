@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Financial Game – Log in</title>
+    <title>Financial Game - Log in</title>
     <link rel="stylesheet" href="stye.css">
 </head>
 <body>
     <main class="container container-narrow">
-        <h1>Financial Game</h1>
+        <header class="page-header">
+            <h1>Financial Game</h1>
+            <button type="button" id="clear-data-button" class="btn btn-secondary">Debug: Clear data</button>
+        </header>
 
         <section class="card">
             <h2>Log in</h2>
@@ -22,15 +25,14 @@
             <!-- Student -->
             <form id="student-form" novalidate>
                 <div class="field">
-                    <label for="student-name">Choose your name</label>
-                    <select id="student-name" required>
-                        <option value="">– Select your name –</option>
-                    </select>
+                    <label for="game-code">Game code</label>
+                    <input type="text" id="game-code" maxlength="6" autocomplete="off" required>
                 </div>
 
-                <p id="no-game" class="error-message" hidden>
-                    No game has been created yet. Ask your teacher to create a game.
-                </p>
+                <div class="field">
+                    <label for="student-name">Your name</label>
+                    <input type="text" id="student-name" maxlength="100" autocomplete="name" required>
+                </div>
 
                 <button type="submit" class="btn btn-primary btn-full">Log in as student</button>
             </form>

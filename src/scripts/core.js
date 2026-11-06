@@ -3,24 +3,57 @@
 const STORAGE_KEY = "financialGame";
 const USER_KEY = "financialGameUser";
 
+window.game = null;
+
 const GAME_STATUS = {
     CREATED: "created",
     STARTED: "started",
     FINISHED: "finished"
 };
 
-function saveGame(game) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+const GAME_ROLE = {
+    STUDENT: "student",
+    TEACHER: "teacher"
+}
+
+function saveGame() {
+    try {
+        const data = JSON.stringify(window.game);
+        if (data === undefined) {
+            console.error("Game data cannot be converted to JSON.");
+        }
+
+        localStorage.setItem(STORAGE_KEY, data);
+        return true;
+    } catch (error) {
+        console.error("Could not save game data.", error);
+        return false;
+    }
 }
 
 function loadGame() {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : null;
+    if (!data) {
+        window.game = null;
+        return false;
+    }
+
+    try {
+        window.game = JSON.parse(data);
+        return true;
+    } catch (error) {
+        window.game = null;
+        console.error("Could not parse saved game data.", error);
+        return false;
+    }
 }
 
 function deleteGame() {
     localStorage.removeItem(STORAGE_KEY);
+    window.game = null;
 }
+
+loadGame();
 
 function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -69,9 +102,4 @@ function requireRole(role) {
         return null;
     }
     return user;
-}
-
-// Still used by game.js (test function)
-function func(x) {
-    return x + 1;
 }
