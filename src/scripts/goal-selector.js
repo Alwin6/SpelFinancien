@@ -2,6 +2,7 @@ const goalsElement = document.getElementById("goals");
 const confirmButton = document.getElementById("confirm");
 const selectedGoalsOutput = document.getElementById("selected-goals");
 const confirmedGoalsOutput = document.getElementById("confirmed-goals");
+const goalDialog = document.getElementById("goal-dialog");
 const goalsById = new Map();
 const goalBoxes = new Map();
 const selectedGoalIds = new Set();
@@ -179,6 +180,9 @@ window.goalSelector =
     maxSelectedGoals: MAX_SELECTED_GOALS
 };
 
+document.getElementById("open-goals")?.addEventListener("click", () => goalDialog.showModal());
+document.getElementById("close-goals")?.addEventListener("click", () => goalDialog.close());
+
 confirmButton.addEventListener("click", () =>
 {
     window.goalSelector.confirmedGoals = getSelectedGoals();
@@ -190,6 +194,7 @@ confirmButton.addEventListener("click", () =>
     {
         confirmedGoalsOutput.textContent = "No goals confirmed.";
     }
+    goalDialog?.close();
 });
 
 addSampleGoals();
