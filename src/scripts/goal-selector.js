@@ -61,7 +61,6 @@ function addGoal(goal)
         }
         else
         {
-            console.error(`Cannot select goal "${id}": ${selectedGoalIds.size} already selected; maximum is ${MAX_SELECTED_GOALS}.`);
             return;
         }
         updateSelectedGoalsOutput();
