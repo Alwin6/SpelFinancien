@@ -1,3 +1,1 @@
-function test() {
-    alert(func(6));
-}
+document.getElementById("logout-button").addEventListener("click", logOut);

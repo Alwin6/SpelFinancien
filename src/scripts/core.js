@@ -3,29 +3,76 @@
 const STORAGE_KEY = "financialGame";
 const USER_KEY = "financialGameUser";
 
+/**
+ * @typedef {"created" | "started" | "finished"} GameStatus
+ * @typedef {"student" | "teacher"} GameRole
+ * @typedef {{id: string, name: string, balance: number}} Participant
+ * @typedef {{id: string, code: string, name: string, status: GameStatus, startBalance: number, roundCount: number, currentRound: number, createdAt: string, participants: Participant[]}} Game
+ * @typedef {{role: GameRole, id?: string, name: string}} User
+ */
+
+/** @type {Game | null} */
+window.game = null;
+
 const GAME_STATUS = {
     CREATED: "created",
     STARTED: "started",
     FINISHED: "finished"
 };
 
-function saveGame(game) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+const GAME_ROLE = {
+    STUDENT: "student",
+    TEACHER: "teacher"
 }
 
+/** @returns {boolean} Whether the game was saved successfully. */
+function saveGame() {
+    try {
+        const data = JSON.stringify(window.game);
+        if (data === undefined) {
+            console.error("Game data cannot be converted to JSON.");
+        }
+
+        localStorage.setItem(STORAGE_KEY, data);
+        return true;
+    } catch (error) {
+        console.error("Could not save game data.", error);
+        return false;
+    }
+}
+
+/** @returns {boolean} Whether a saved game was loaded. */
 function loadGame() {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : null;
+    if (!data) {
+        window.game = null;
+        return false;
+    }
+
+    try {
+        window.game = JSON.parse(data);
+        return true;
+    } catch (error) {
+        window.game = null;
+        console.error("Could not parse saved game data.", error);
+        return false;
+    }
 }
 
+/** Deletes the saved game and clears the in-memory game. */
 function deleteGame() {
     localStorage.removeItem(STORAGE_KEY);
+    window.game = null;
 }
 
+loadGame();
+
+/** @returns {string} Creates a unique ID for a game or participant. */
 function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+/** @returns {string} A six-character game code. */
 function createGameCode() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
     let code = "";
@@ -35,10 +82,18 @@ function createGameCode() {
     return code;
 }
 
+/** Formats an amount as euros.
+ * @param {number} amount
+ * @returns {string}
+ */
 function formatEuro(amount) {
     return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
 }
 
+/** Formats an ISO date for display.
+ * @param {string} isoDate
+ * @returns {string}
+ */
 function formatDate(isoDate) {
     return new Date(isoDate).toLocaleString("nl-NL", {
         day: "2-digit", month: "2-digit", year: "numeric",
@@ -46,22 +101,31 @@ function formatDate(isoDate) {
     });
 }
 
-// Logged-in user (per browser tab, cleared when the tab is closed)
+/** Saves the logged-in user for this browser tab.
+ * @param {User} user
+ */
 function saveUser(user) {
     sessionStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
+/** Loads the logged-in user for this tab, if present.
+ * @returns {User | null}
+ */
 function loadUser() {
     const data = sessionStorage.getItem(USER_KEY);
     return data ? JSON.parse(data) : null;
 }
 
+/** Clears the logged-in user and returns to the login page. */
 function logOut() {
     sessionStorage.removeItem(USER_KEY);
     window.location.href = "index.html";
 }
 
-// Redirect to the login page if the user does not have the required role
+/** Redirects to the login page unless the user has the required role.
+ * @param {GameRole} role
+ * @returns {User | null}
+ */
 function requireRole(role) {
     const user = loadUser();
     if (!user || user.role !== role) {
@@ -69,9 +133,4 @@ function requireRole(role) {
         return null;
     }
     return user;
-}
-
-// Still used by game.js (test function)
-function func(x) {
-    return x + 1;
 }

@@ -2,11 +2,17 @@ const goalsElement = document.getElementById("goals");
 const confirmButton = document.getElementById("confirm");
 const selectedGoalsOutput = document.getElementById("selected-goals");
 const confirmedGoalsOutput = document.getElementById("confirmed-goals");
+const goalDialog = document.getElementById("goal-dialog");
 const goalsById = new Map();
 const goalBoxes = new Map();
 const selectedGoalIds = new Set();
 const MAX_SELECTED_GOALS = 3;
 
+/** @typedef {{id: string | number, name: string, price: string | number}} Goal */
+
+/** @param {Goal} goal
+ * @returns {boolean} Whether the goal was added.
+ */
 function addGoal(goal)
 {
     if (goal === null || typeof goal !== "object")
@@ -55,7 +61,6 @@ function addGoal(goal)
         }
         else
         {
-            console.error(`Cannot select goal "${id}": ${selectedGoalIds.size} already selected; maximum is ${MAX_SELECTED_GOALS}.`);
             return;
         }
         updateSelectedGoalsOutput();
@@ -67,11 +72,15 @@ function addGoal(goal)
     return true;
 }
 
+/** @returns {Goal[]} */
 function getSelectedGoals()
 {
     return Array.from(selectedGoalIds, id => goalsById.get(id));
 }
 
+/** @param {(string | number)[]} goalIds
+ * @returns {boolean} Whether the selection was updated.
+ */
 function setGoalsSelection(goalIds)
 {
     if (!Array.isArray(goalIds))
@@ -111,11 +120,15 @@ function setGoalsSelection(goalIds)
     return true;
 }
 
+/** @returns {Goal[]} */
 function getGoals()
 {
     return Array.from(goalsById.values());
 }
 
+/** @param {string | number} id
+ * @returns {boolean} Whether the goal was removed.
+ */
 function removeGoal(id)
 {
     const goalId = String(id);
@@ -166,6 +179,9 @@ window.goalSelector =
     maxSelectedGoals: MAX_SELECTED_GOALS
 };
 
+document.getElementById("open-goals")?.addEventListener("click", () => goalDialog.showModal());
+document.getElementById("close-goals")?.addEventListener("click", () => goalDialog.close());
+
 confirmButton.addEventListener("click", () =>
 {
     window.goalSelector.confirmedGoals = getSelectedGoals();
@@ -177,6 +193,7 @@ confirmButton.addEventListener("click", () =>
     {
         confirmedGoalsOutput.textContent = "No goals confirmed.";
     }
+    goalDialog?.close();
 });
 
 addSampleGoals();
