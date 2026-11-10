@@ -1,13 +1,24 @@
 [
     {
         "id": 0,
+        "condition": {
+            "name": "IsSeason",
+            "args": [
+                "lente",
+                "zomer"
+            ]
+        },
         "name": "Speelgoed verkopen",
         "description": "Je hebt een oud speelgoed gevonden dat je niet meer gebruikt, en je gaat het verkopen",
         "choices": [
             {
                 "text": "Verkoop het speelgoed online",
                 "result": "Je hebt het speelgoed online verkocht en 20 euro verdiend!",
-                "points": 20
+                "action": "sellToy",
+                "args": [
+                    "Autootjes",
+                    20
+                ]
             },
             {
                 "text": "Verkoop het speelgoed op een rommelmarkt",
