@@ -1,6 +1,6 @@
 // Variabele voor de events, wordt gevuld bij laden van de json
-/** @typedef {{text: string, result: string, points: number}} EventChoice */
-/** @typedef {{id: number, name: string, description: string, choices: EventChoice[]}} GameEvent */
+/** @typedef {{text: string, result: string, explanation: string, points: number, action: string, args: any[]}} EventChoice */
+/** @typedef {{id: number, condition: {name: string, args: any[]}, name: string, description: string, choices: EventChoice[]}} GameEvent */
 
 /** @type {GameEvent[]} */
 let events = [];
@@ -9,14 +9,16 @@ let points = 0;
 
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
+const explanationDisplay = document.getElementById("explanation-message");
 const pointsDisplay = document.getElementById("points");
 
 /** Picks a random event from the loaded event list.
  * @returns {GameEvent | undefined}
  */
 function fetchRandomEvent() {
-    const randomIndex = Math.floor(Math.random() * events.length);
-    return events[randomIndex];
+    const availableEvents = events.filter(isEventAvailable)
+    const randomIndex = Math.floor(Math.random() * availableEvents.length);
+    return availableEvents[randomIndex];
 }
 
 /** Displays a random event and its available choices. */
@@ -54,8 +56,9 @@ function triggerEvent() {
 /** Shows a message to the player.
  * @param {string} message
  */
-function showMessages(message) {
+function showMessages(message, explanation) {
     messageDisplay.textContent = message;
+    explanationDisplay.textContent = explanation;
 }
 
 /** Adds an amount to the player's points.
@@ -70,8 +73,9 @@ function addPoints(amount) {
  * @param {EventChoice} choice
  */
 function selectChoice(choice) {
-    addPoints(choice.points);
-    showMessages("Het resultaat: " + choice.result);
+    addPoints(choice.points ?? 0);
+    runAction(choice);
+    showMessages("Het resultaat: " + choice.result, "De uitleg: " + choice.explanation);
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
         button.disabled = true;
