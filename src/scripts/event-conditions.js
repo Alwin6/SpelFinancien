@@ -1,6 +1,7 @@
-// Seizoen van spel: lente, zomer, herfst of winter
+/**  Seizoen van spel: lente, zomer, herfst of winter
+ * Misschien dit later veranderen
+*/
 let currentSeason = "lente"
-
 
 // Voorwaarden die een event in de json kan gebruiken met 'condition'
 const eventConditions = {

@@ -54,7 +54,7 @@
     {
         "id": 1,
         "condition": {
-            "name": "IsSeason",
+            "name": "isSeason",
             "args": [
                 "lente",
                 "zomer",
