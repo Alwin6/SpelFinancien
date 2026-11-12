@@ -9,6 +9,7 @@ let points = 0;
 
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
+const explanationDisplay = document.getElementById("explanation-message");
 const pointsDisplay = document.getElementById("points");
 
 /** Picks a random event from the loaded event list.
@@ -55,8 +56,9 @@ function triggerEvent() {
 /** Shows a message to the player.
  * @param {string} message
  */
-function showMessages(message) {
+function showMessages(message, explanation) {
     messageDisplay.textContent = message;
+    explanationDisplay.textContent = explanation;
 }
 
 /** Adds an amount to the player's points.
@@ -73,7 +75,7 @@ function addPoints(amount) {
 function selectChoice(choice) {
     addPoints(choice.points ?? 0);
     runAction(choice);
-    showMessages("Het resultaat: " + choice.result + " " + (choice.explanation ?? ""));
+    showMessages("Het resultaat: " + choice.result, "De uitleg: " + choice.explanation);
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
         button.disabled = true;
