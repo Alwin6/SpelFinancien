@@ -48,6 +48,7 @@ function runAction(choice) {
     const action = eventActions[choice.action];
 
     if (!action) {
+        console.warn("Onbekende actie: " + choice.action);
         return;
     }
     action(...(choice.args ?? []));
