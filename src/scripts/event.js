@@ -15,8 +15,9 @@ const pointsDisplay = document.getElementById("points");
  * @returns {GameEvent | undefined}
  */
 function fetchRandomEvent() {
-    const randomIndex = Math.floor(Math.random() * events.length);
-    return events[randomIndex];
+    const availableEvents = events.filter(isEventAvailable)
+    const randomIndex = Math.floor(Math.random() * availableEvents.length);
+    return availableEvents[randomIndex];
 }
 
 /** Displays a random event and its available choices. */
@@ -70,8 +71,9 @@ function addPoints(amount) {
  * @param {EventChoice} choice
  */
 function selectChoice(choice) {
-    addPoints(choice.points);
-    showMessages("Het resultaat: " + choice.result);
+    addPoints(choice.points ?? 0);
+    runAction(choice);
+    showMessages("Het resultaat: " + choice.result + " " + (choice.explanation ?? ""));
 
     eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
         button.disabled = true;
