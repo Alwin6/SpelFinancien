@@ -1,6 +1,6 @@
 // Variabele voor de events, wordt gevuld bij laden van de json
-/** @typedef {{text: string, result: string, points: number}} EventChoice */
-/** @typedef {{id: number, name: string, description: string, choices: EventChoice[]}} GameEvent */
+/** @typedef {{text: string, result: string, explanation: string, points: number, action: string, args: any[]}} EventChoice */
+/** @typedef {{id: number, condition: {name: string, args: any[]}, name: string, description: string, choices: EventChoice[]}} GameEvent */
 
 /** @type {GameEvent[]} */
 let events = [];

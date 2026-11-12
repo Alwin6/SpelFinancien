@@ -50,5 +50,5 @@ function runAction(choice) {
     if (!action) {
         return;
     }
-    action((choice.args ?? []));
+    action(...(choice.args ?? []));
 }
