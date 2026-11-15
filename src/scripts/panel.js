@@ -6,8 +6,11 @@ const form = document.getElementById("game-form");
 const errorMessage = document.getElementById("error-message");
 const createSection = document.getElementById("create-game");
 const overviewSection = document.getElementById("game-overview");
+const networkStatus = document.getElementById("network-status");
 const MIN_ROUNDS = 1;
 const MAX_ROUNDS = 52;
+let classroomHost = null;
+let hostStarting = false;
 
 document.querySelectorAll("#round-count, #overview-rounds").forEach(input => {
     input.min = MIN_ROUNDS;
@@ -54,6 +57,7 @@ function createGame(event) {
         return;
     }
     showOverview(window.game);
+    startClassroomRoom();
 }
 
 /** @param {Game} game */
@@ -64,7 +68,6 @@ function showOverview(game) {
     document.getElementById("overview-rounds").value = game.roundCount;
     document.getElementById("overview-balance").value = game.startBalance;
     document.getElementById("overview-date").textContent = formatDate(game.createdAt);
-    document.getElementById("overview-count").textContent = game.participants.length;
     document.getElementById("overview-name").disabled = !editable;
     document.getElementById("overview-rounds").disabled = !editable;
     document.getElementById("overview-balance").disabled = !editable;
@@ -75,28 +78,60 @@ function showOverview(game) {
     status.textContent = game.status;
     status.className = "status status-" + game.status;
 
-    const list = document.getElementById("participant-list");
-    list.innerHTML = "";
-    game.participants.forEach((participant, index) => {
-        const row = document.createElement("tr");
+    renderParticipants();
 
-        const number = document.createElement("td");
-        number.textContent = index + 1;
-
-        const name = document.createElement("td");
-        name.textContent = participant.name; // textContent instead of innerHTML: safe against HTML in names
-
-        const balance = document.createElement("td");
-        balance.textContent = formatEuro(participant.balance);
-
-        row.append(number, name, balance);
-        list.appendChild(row);
-    });
-
-    document.getElementById("start-button").disabled = game.status !== GAME_STATUS.CREATED;
+    document.getElementById("start-button").disabled = game.status !== GAME_STATUS.CREATED || !classroomHost;
 
     createSection.hidden = true;
     overviewSection.hidden = false;
+}
+
+function renderParticipants() {
+    if (!window.game) return;
+
+    document.getElementById("overview-count").textContent = window.game.participants.length;
+    const list = document.getElementById("participant-list");
+    list.replaceChildren();
+    window.game.participants.forEach((participant, index) => {
+        const row = document.createElement("tr");
+        const number = document.createElement("td");
+        number.textContent = index + 1;
+        const name = document.createElement("td");
+        name.textContent = participant.name;
+        const balance = document.createElement("td");
+        balance.textContent = formatEuro(participant.balance);
+        row.append(number, name, balance);
+        list.appendChild(row);
+    });
+}
+
+async function startClassroomRoom() {
+    if (!window.game || classroomHost || hostStarting) return;
+
+    const gameId = window.game.id;
+    hostStarting = true;
+    networkStatus.textContent = "Starting the room...";
+    try {
+        const { startClassroomHost } = await import("./classroom-network.js");
+        const host = await startClassroomHost({
+            onStatus: message => {
+                networkStatus.textContent = message;
+            },
+            onChange: () => renderParticipants()
+        });
+        if (!window.game || window.game.id !== gameId) {
+            host.close();
+            return;
+        }
+        classroomHost = host;
+        showOverview(window.game);
+    } catch (error) {
+        networkStatus.textContent = `Could not start the room: ${error.message}`;
+        document.getElementById("overview-error").textContent = "The room could not start. Check the network connection and make sure another teacher tab is not hosting this game.";
+        document.getElementById("overview-error").hidden = false;
+    } finally {
+        hostStarting = false;
+    }
 }
 
 /** @returns {boolean} Whether the changes were saved. */
@@ -124,6 +159,7 @@ function saveOverviewChanges() {
     }
 
     showOverview(window.game);
+    classroomHost?.broadcastState();
     return true;
 }
 
@@ -156,13 +192,17 @@ function startGame() {
         overviewError.hidden = false;
         return;
     }
+    classroomHost?.broadcastState();
     showErrors([]);
-    showOverview(game);
+    showOverview(window.game);
 }
 
 function newGame() {
     if (!confirm("Are you sure you want to create a new game? The current game will be deleted.")) return;
 
+    classroomHost?.close();
+    classroomHost = null;
+    networkStatus.textContent = "No room is running.";
     deleteGame();
     form.reset();
     showErrors([]);
@@ -179,4 +219,7 @@ document.getElementById("logout-button").addEventListener("click", logOut);
 // If a game already exists, show the overview right away
 if (window.game) {
     showOverview(window.game);
+    startClassroomRoom();
 }
+
+window.addEventListener("beforeunload", () => classroomHost?.close(), { once: true });

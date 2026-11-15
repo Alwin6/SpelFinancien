@@ -44,6 +44,7 @@
         <!-- Game overview -->
         <section id="game-overview" class="card" hidden>
             <h2>Game overview</h2>
+            <p id="network-status" role="status" aria-live="polite">No room is running.</p>
             <dl class="game-details">
                 <dt>Game name</dt>
                 <dd><input type="text" id="overview-name" maxlength="100" required></dd>
@@ -84,6 +85,7 @@
         </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
     <script src="scripts/core.js"></script>
     <script src="scripts/panel.js"></script>
 </body>

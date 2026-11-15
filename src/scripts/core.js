@@ -72,11 +72,11 @@ function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-/** @returns {string} A six-character game code. */
+/** @returns {string} An eight-character game code. */
 function createGameCode() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
     let code = "";
-    for (let i=0; i < 6; i++) {
+    for (let i=0; i < 8; i++) {
         code += chars[Math.floor(Math.random() * chars.length)];
     }
     return code;
