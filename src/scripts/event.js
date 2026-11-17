@@ -1,8 +1,24 @@
+// Variabele voor de events, wordt gevuld bij laden van de json
+/** @typedef {{text: string, result: string, explanation: string, points: number, action: string, args: any[]}} EventChoice */
+/** @typedef {{id: number, condition: {name: string, args: any[]}, name: string, description: string, choices: EventChoice[]}} GameEvent */
+
+/** @type {GameEvent[]} */
+let events = [];
+
+let points = 0;
+
 const eventDisplay = document.getElementById("event-display");
 const messageDisplay = document.getElementById("event-message");
+const explanationDisplay = document.getElementById("explanation-message");
+const pointsDisplay = document.getElementById("points");
 
-function showMessage(message) {
-    messageDisplay.textContent = message;
+/** Picks a random event from the loaded event list.
+ * @returns {GameEvent | undefined}
+ */
+function fetchRandomEvent() {
+    const availableEvents = events.filter(isEventAvailable)
+    const randomIndex = Math.floor(Math.random() * availableEvents.length);
+    return availableEvents[randomIndex];
 }
 
 function displayEvent(event, session) {
@@ -36,9 +52,54 @@ function displayEvent(event, session) {
     });
 }
 
-async function initializeEvents() {
-    const session = await window.classroomSessionReady;
-    if (!session) {
+/** Shows a message to the player.
+ * @param {string} message
+ */
+function showMessages(message, explanation) {
+    messageDisplay.textContent = message;
+    explanationDisplay.textContent = explanation;
+}
+
+/** Adds an amount to the player's points.
+ * @param {number} amount
+ */
+function addPoints(amount) {
+    points += amount;
+    pointsDisplay.textContent = points;
+}
+
+/** Applies the result of the player's choice.
+ * @param {EventChoice} choice
+ */
+function selectChoice(choice) {
+    addPoints(choice.points ?? 0);
+    runAction(choice);
+    showMessages("Het resultaat: " + choice.result, "De uitleg: " + choice.explanation);
+
+    eventDisplay.querySelectorAll(".choice-btn").forEach(button => {
+        button.disabled = true;
+    });
+}
+
+/** Fetches the event data from events.json.
+ * @returns {Promise<GameEvent[]>}
+ */
+async function loadEvents() {
+    const response = await fetch("events.json");
+
+    if (!response.ok) {
+        throw new Error("Events konden niet geladen worden (status " + response.status + ")");
+    }
+
+    return response.json();
+}
+
+/** Loads events and connects the event button. */
+async function init() {
+    try {
+        events = await loadEvents();
+    } catch (error) {
+        showMessages("Events laden mislukt: " + error.message);
         return;
     }
 

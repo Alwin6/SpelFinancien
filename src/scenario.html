@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spel Financiën - Scenario</title>
+    <link rel="stylesheet" href="scenario.css">
+</head>
+<body>
+    <main class="game">
+        <header class="top-bar">
+            <div class="money">€: <span id="money">0</span></div>
+        </header>
+
+        <section id="scenario-box" class="scenario-box"></section>
+
+        <section class="choices">
+            <button type="button" id="choice-1" class="choice choice-action"></button>
+            <button type="button" id="choice-2" class="choice choice-action"></button>
+            <button type="button" id="choice-nothing" class="choice choice-nothing"></button>
+        </section>
+
+        <dialog id="confirm-dialog" class="pop-up">
+            <div id="confirm-content"></div>
+            <div class="pop-up-buttons">
+                <button type="button" id="confirm-no" class="big-btn btn-no"></button>
+                <button type="button" id="confirm-yes" class="big-btn btn-yes"></button>
+            </div>
+        </dialog>
+
+        <dialog id="result-dialog" class="pop-up">
+            <div id="result-content"></div>
+            <button type="button" id="result-next" class="big-btn btn-yes"></button>
+        </dialog>
+
+    </main>
+    
+</body>
+</html>
