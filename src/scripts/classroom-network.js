@@ -70,22 +70,27 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
                 return;
             }
         } else {
-            if (game.status !== "created") {
+            participant = game.participants.find(candidate =>
+                candidate.name.toLowerCase() === name.toLowerCase()
+            );
+            if (!participant && game.status !== "created") {
                 rejectJoin(client, "This game has already started; new students cannot join.");
                 return;
             }
-            participant = {
-                id: window.createId(),
-                name,
-                balance: game.startBalance
-            };
-            game.participants.push(participant);
-            if (!window.saveGame()) {
-                game.participants.pop();
-                rejectJoin(client, "The teacher could not save your place in the game.");
-                return;
+            if (!participant) {
+                participant = {
+                    id: window.createId(),
+                    name,
+                    balance: game.startBalance
+                };
+                game.participants.push(participant);
+                if (!window.saveGame()) {
+                    game.participants.pop();
+                    rejectJoin(client, "The teacher could not save your place in the game.");
+                    return;
+                }
+                onChange(game);
             }
-            onChange(game);
         }
 
         participantByClient.set(client.id, participant.id);
@@ -316,7 +321,7 @@ export async function joinClassroom({ code, name, participantId, onMessage, onSt
                 settled = true;
                 clearTimeout(timeout);
                 gameId = message.gameId;
-                onStatus(`Joined ${message.payload.game.name}.`);
+                onStatus("Connected to the game.");
                 resolve({
                     client,
                     participant: message.payload.participant,

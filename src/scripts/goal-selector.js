@@ -1,7 +1,5 @@
 const goalsElement = document.getElementById("goals");
 const confirmButton = document.getElementById("confirm");
-const selectedGoalsOutput = document.getElementById("selected-goals");
-const confirmedGoalsOutput = document.getElementById("confirmed-goals");
 const goalDialog = document.getElementById("goal-dialog");
 const goalsById = new Map();
 const goalBoxes = new Map();
@@ -63,7 +61,6 @@ function addGoal(goal)
         {
             return;
         }
-        updateSelectedGoalsOutput();
     });
 
     goalsElement.append(box);
@@ -116,7 +113,6 @@ function setGoalsSelection(goalIds)
         box.setAttribute("aria-pressed", String(selectedGoalIds.has(id)));
     }
 
-    updateSelectedGoalsOutput();
     return true;
 }
 
@@ -142,21 +138,7 @@ function removeGoal(id)
     goalBoxes.delete(goalId);
     goalsById.delete(goalId);
     selectedGoalIds.delete(goalId);
-    updateSelectedGoalsOutput();
     return true;
-}
-
-function updateSelectedGoalsOutput()
-{
-    const selectedGoals = getSelectedGoals();
-    if (selectedGoals.length)
-    {
-        selectedGoalsOutput.textContent = `${JSON.stringify(selectedGoals, null, 2)}\n${selectedGoals.length}/${MAX_SELECTED_GOALS} selected`;
-    }
-    else
-    {
-        selectedGoalsOutput.textContent = `No goals selected.\n0/${MAX_SELECTED_GOALS} selected`;
-    }
 }
 
 function addSampleGoals()
@@ -185,16 +167,7 @@ document.getElementById("close-goals")?.addEventListener("click", () => goalDial
 confirmButton.addEventListener("click", () =>
 {
     window.goalSelector.confirmedGoals = getSelectedGoals();
-    if (window.goalSelector.confirmedGoals.length)
-    {
-        confirmedGoalsOutput.textContent = JSON.stringify(window.goalSelector.confirmedGoals, null, 2);
-    }
-    else
-    {
-        confirmedGoalsOutput.textContent = "No goals confirmed.";
-    }
     goalDialog?.close();
 });
 
 addSampleGoals();
-updateSelectedGoalsOutput();

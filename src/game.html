@@ -2,41 +2,53 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spel Financiën</title>
-    <link rel="stylesheet" href="stye.css">
+    <link rel="stylesheet" href="scenario.css">
+    <link rel="stylesheet" href="game-ui.css">
     <link rel="stylesheet" href="goal-selector.css">
 </head>
 <body>
-    <main class="container">
-        <header class="page-header">
-            <h1>Game Page</h1>
-            <button type="button" id="logout-button" class="btn btn-secondary">Exit</button>
+    <main class="game">
+        <header class="top-bar">
+            <div class="game-status">
+                <span class="game-name" id="game-title">Financial Game</span>
+                <span id="connection-status" class="status-pill" role="status" aria-live="polite">Connecting...</span>
+                <span class="player-name">Student: <span id="student-name-display"></span></span>
+                <span id="game-round" class="round-label"></span>
+            </div>
+            <div class="top-bar-actions">
+                <div class="money">Balance: <span id="points">€0.00</span></div>
+                <button type="button" id="open-goals" class="big-btn btn-yes">Choose goals</button>
+                <button type="button" id="logout-button" class="big-btn btn-no">Exit</button>
+            </div>
         </header>
-        <button type="button" id="open-goals" class="btn btn-primary">Choose goals</button>
 
-        <section class="card">
-            <h2 id="game-title">Game</h2>
-            <p id="connection-status" role="status" aria-live="polite">Connecting...</p>
-            <p>Student: <span id="student-name-display"></span></p>
-            <p id="game-round"></p>
-            <p>Balance: <span id="points">€0.00</span></p>
-            <button type="button" id="event-btn" class="btn btn-primary">Event uitvoeren</button>
-            <div id="event-display"></div>
-            <div id="event-message"></div>
-            <div id="explanation-message"></div>
+        <section class="scenario-box" aria-labelledby="game-title">
+            <div id="event-display" class="event-content" aria-live="polite">
+                <p class="event-prompt">Voer een event uit.</p>
+            </div>
+            <section class="event-feedback" aria-live="polite">
+                <p id="event-message" class="event-result" role="status"></p>
+                <p id="explanation-message" class="event-explanation"></p>
+            </section>
         </section>
 
+        <div id="event-choices" class="choices event-choices" aria-label="Event choices"></div>
+
+        <div class="game-actions">
+            <button type="button" id="event-btn" class="choice choice-action" disabled>Event uitvoeren</button>
+        </div>
+
         <dialog id="goal-dialog" class="goal-dialog" aria-labelledby="goal-dialog-title">
-            <h2 id="goal-dialog-title">Choose up to 3 goals</h2>
-            <button type="button" id="close-goals" class="btn btn-secondary">Close</button>
+            <div class="goal-dialog-header">
+                <h2 id="goal-dialog-title">Choose up to 3 goals</h2>
+                <button type="button" id="close-goals" class="big-btn btn-no">Close</button>
+            </div>
             <section id="goal-window" aria-label="Goals">
                 <div id="goals" aria-label="Select goals"></div>
             </section>
-            <h3>Selected goals</h3>
-            <pre id="selected-goals">No goals selected.</pre>
-            <button id="confirm" type="button" class="btn btn-primary">Confirm</button>
-            <h3>Confirmed goals</h3>
-            <pre id="confirmed-goals">No goals confirmed.</pre>
+            <button id="confirm" type="button" class="big-btn btn-yes">Confirm goals</button>
         </dialog>
     </main>
 

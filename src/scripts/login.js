@@ -31,7 +31,7 @@ function switchRole(role) {
 
 tabs.forEach(tab => tab.addEventListener("click", () => switchRole(tab.dataset.role)));
 
-studentForm.addEventListener("submit", event => {
+studentForm.addEventListener("submit", async event => {
     event.preventDefault();
     const code = document.getElementById("game-code").value.trim().toUpperCase();
     const name = document.getElementById("student-name").value.trim();
@@ -42,15 +42,30 @@ studentForm.addEventListener("submit", event => {
     }
 
     const previousUser = loadUser();
-    const participantId = previousUser
-        && previousUser.role === GAME_ROLE.STUDENT
-        && previousUser.code === code
-        && typeof previousUser.name === "string"
-        && previousUser.name.toLowerCase() === name.toLowerCase()
-        ? previousUser.id
-        : undefined;
-    saveUser({ role: GAME_ROLE.STUDENT, id: participantId, code, name });
-    window.location.href = "game.html";
+
+    const submitButton = studentForm.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    try {
+        const { joinClassroom } = await import("./classroom-network.js");
+        const session = await joinClassroom({
+            code,
+            name,
+            participantId: previousUser?.id
+        });
+
+        const user = {
+            role: GAME_ROLE.STUDENT,
+            id: session.participant.id,
+            code,
+            name: session.participant.name
+        };
+        saveUser(user);
+        session.close();
+        window.location.href = "game.html";
+    } catch (error) {
+        showError(`Could not join this game: ${error.message}`);
+        submitButton.disabled = false;
+    }
 });
 
 teacherForm.addEventListener("submit", event => {
