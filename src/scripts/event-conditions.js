@@ -26,3 +26,5 @@ function isEventAvailable(event) {
 
     return condition(...(event.condition.args ?? []));
 }
+
+window.isEventAvailable = isEventAvailable;

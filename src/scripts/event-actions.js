@@ -8,48 +8,62 @@ const playerState = {
 };
 
 
-function addItem(name) {
-    if (!playerState.items.includes(name)) {
-        playerState.items.push(name);
+function addItem(name, state = playerState) {
+    if (!state.items.includes(name)) {
+        state.items.push(name);
     }
 }
 
-function removeItem(name) {
-    playerState.items = playerState.items.filter(item => item !== name);
+function removeItem(name, state = playerState) {
+    state.items = state.items.filter(item => item !== name);
 }
 
 // Acties die een keuze aanroepen uit de json met 'action' en 'args'
 const eventActions = {
-    sellToy(name, price) {
-        removeItem(name);
-        addPoints(price);
+    sellToy(state, name, price) {
+        removeItem(name, state);
+        return price;
     },
 
-    giveAwayToy(name) {
-        removeItem(name);
+    giveAwayToy(state, name) {
+        removeItem(name, state);
+        return 0;
     },
 
-    keepToy(name) {
-        addItem(name);
+    keepToy(state, name) {
+        addItem(name, state);
+        return 0;
     },
 
-    takeLoan(lender, amount) {
-        playerState.debts.push({ lender, amount });
-        addPoints(amount);
+    takeLoan(state, lender, amount) {
+        state.debts.push({ lender, amount });
+        return amount;
     }
 };
 
 /**
- * @param {EventChoice} choice 
+ * Applies an action to a supplied participant state and returns its balance change.
+ * @param {EventChoice} choice
+ * @param {{items: string[], debts: {lender: string, amount: number}[]}} state
+ * @returns {number}
  */
-function runAction(choice) {
-    if (!choice.action) return;
+function applyEventAction(choice, state) {
+    if (!choice.action) return 0;
 
     const action = eventActions[choice.action];
-
     if (!action) {
-        console.warn("Onbekende actie: " + choice.action);
-        return;
+        throw new Error("Onbekende actie: " + choice.action);
     }
-    action(...(choice.args ?? []));
+
+    return action(state, ...(choice.args ?? [])) ?? 0;
 }
+
+function runAction(choice) {
+    try {
+        addPoints(applyEventAction(choice, playerState));
+    } catch (error) {
+        console.warn(error.message);
+    }
+}
+
+window.applyEventAction = applyEventAction;

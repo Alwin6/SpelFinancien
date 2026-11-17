@@ -110,12 +110,18 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
             send(client, "server:error", { reason: "Finish your current event first." });
             return;
         }
-        if (events.length === 0) {
-            send(client, "server:error", { reason: "There are no game events available." });
+        if (typeof window.isEventAvailable !== "function") {
+            send(client, "server:error", { reason: "The teacher could not check event conditions." });
             return;
         }
 
-        const event = events[Math.floor(Math.random() * events.length)];
+        const availableEvents = events.filter(window.isEventAvailable);
+        if (availableEvents.length === 0) {
+            send(client, "server:error", { reason: "There are no game events available right now." });
+            return;
+        }
+
+        const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
         if (!event || !Array.isArray(event.choices) || event.choices.length === 0) {
             send(client, "server:error", { reason: "The selected game event is invalid." });
             return;
@@ -157,17 +163,51 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
         const participantId = participantByClient.get(client.id);
         const participant = game.participants.find(candidate => candidate.id === participantId);
         const choice = event.choices[choiceIndex];
-        if (!participant || typeof participant.balance !== "number" || !Number.isFinite(participant.balance)
-            || typeof choice.points !== "number" || !Number.isFinite(choice.points)) {
+        if (!participant || typeof participant.balance !== "number" || !Number.isFinite(participant.balance)) {
             pendingEvents.delete(client.id);
             send(client, "server:error", { reason: "Could not apply that event choice." });
             return;
         }
 
         const previousBalance = participant.balance;
-        participant.balance += choice.points;
+        const previousItems = Array.isArray(participant.items) ? [...participant.items] : null;
+        const previousDebts = Array.isArray(participant.debts)
+            ? participant.debts.map(debt => ({ ...debt }))
+            : null;
+        participant.items = previousItems || [];
+        participant.debts = previousDebts || [];
+
+        let points;
+        try {
+            if (typeof window.applyEventAction !== "function") {
+                throw new Error("The teacher could not apply event actions.");
+            }
+            points = (choice.points ?? 0) + window.applyEventAction(choice, participant);
+            if (!Number.isFinite(points)) {
+                throw new Error("The event choice produced an invalid balance change.");
+            }
+            participant.balance += points;
+            if (!Number.isFinite(participant.balance)) {
+                throw new Error("The event choice produced an invalid balance.");
+            }
+        } catch (error) {
+            participant.balance = previousBalance;
+            if (previousItems) participant.items = previousItems;
+            else delete participant.items;
+            if (previousDebts) participant.debts = previousDebts;
+            else delete participant.debts;
+            pendingEvents.delete(client.id);
+            console.error("Could not apply event choice.", error);
+            send(client, "server:error", { reason: error.message });
+            return;
+        }
+
         if (!window.saveGame()) {
             participant.balance = previousBalance;
+            if (previousItems) participant.items = previousItems;
+            else delete participant.items;
+            if (previousDebts) participant.debts = previousDebts;
+            else delete participant.debts;
             pendingEvents.delete(client.id);
             send(client, "server:error", { reason: "The teacher could not save your result." });
             return;
@@ -176,8 +216,9 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
         pendingEvents.delete(client.id);
         onChange(game);
         send(client, "event:result", {
-            result: choice.result,
-            points: choice.points,
+            result: choice.result || "",
+            explanation: choice.explanation || "",
+            points,
             balance: participant.balance
         });
     }
