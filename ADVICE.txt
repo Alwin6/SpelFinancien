@@ -1,0 +1,1 @@
+Een eigen PeerJS server hosten inplaats van de gratis publieke

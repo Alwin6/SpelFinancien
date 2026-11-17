@@ -35,34 +35,21 @@ studentForm.addEventListener("submit", event => {
     event.preventDefault();
     const code = document.getElementById("game-code").value.trim().toUpperCase();
     const name = document.getElementById("student-name").value.trim();
-    const game = window.game;
 
     if (!code || !name) {
         showError("Enter both the game code and your name.");
         return;
     }
 
-    if (!game || game.code.toUpperCase() !== code) {
-        showError("Game code not found. Check the code and try again.");
-        return;
-    }
-
-    let participant = game.participants.find(p => p.name.toLowerCase() === name.toLowerCase());
-    if (!participant && game.status !== GAME_STATUS.CREATED) {
-        showError("You did not join this game before it started.");
-        return;
-    }
-
-    if (!participant) {
-        participant = { id: createId(), name, balance: game.startBalance };
-        game.participants.push(participant);
-    }
-
-    if (!saveGame()) {
-        showError("Could not save the game.");
-        return;
-    }
-    saveUser({ role: GAME_ROLE.STUDENT, id: participant.id, name: participant.name });
+    const previousUser = loadUser();
+    const participantId = previousUser
+        && previousUser.role === GAME_ROLE.STUDENT
+        && previousUser.code === code
+        && typeof previousUser.name === "string"
+        && previousUser.name.toLowerCase() === name.toLowerCase()
+        ? previousUser.id
+        : undefined;
+    saveUser({ role: GAME_ROLE.STUDENT, id: participantId, code, name });
     window.location.href = "game.html";
 });
 
