@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Overview</title>
+    <link rel="stylesheet" href="stye.css">
+</head>
+
+<body>
+    <main class="main">
+        <header>
+            <h1>Game overview</h1>
+            <button id="return-button" class="btn btn-primary">Return</button>
+        </header>
+
+        <section id="overview" class="card">
+            <h2>Game :<span id="game-name"></span></h2>
+
+            <p id="overview-message" role="status"></p>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Naam</th>
+                        <th>Saldo</th>
+                    </tr>
+                </thead>
+                <tbody id="participant-list"></tbody>
+            </table>
+        </section>
+    </main>
+    <script src="scripts/core.js"></script>
+    <script src="scripts/overview.js"></script>
+</body>
+
+</html>
