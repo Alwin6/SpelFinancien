@@ -210,11 +210,16 @@ function newGame() {
     createSection.hidden = false;
 }
 
+function goToOverview() {
+    window.open("overview.html");
+}
+
 form.addEventListener("submit", createGame);
 document.getElementById("start-button").addEventListener("click", startGame);
 document.getElementById("save-changes-button").addEventListener("click", saveOverviewChanges);
 document.getElementById("new-button").addEventListener("click", newGame);
 document.getElementById("logout-button").addEventListener("click", logOut);
+document.getElementById("overview-button").addEventListener("click", goToOverview);
 
 // If a game already exists, show the overview right away
 if (window.game) {
