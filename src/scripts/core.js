@@ -4,7 +4,7 @@ const STORAGE_KEY = "financialGame";
 const USER_KEY = "financialGameUser";
 
 /**
- * @typedef {"created" | "started" | "finished"} GameStatus
+ * @typedef {"created" | "started" | "paused" | "finished"} GameStatus
  * @typedef {"student" | "teacher"} GameRole
  * @typedef {{id: string, name: string, balance: number}} Participant
  * @typedef {{id: string, code: string, name: string, status: GameStatus, startBalance: number, roundCount: number, currentRound: number, createdAt: string, participants: Participant[]}} Game
@@ -17,6 +17,7 @@ window.game = null;
 const GAME_STATUS = {
     CREATED: "created",
     STARTED: "started",
+    PAUSED: "paused",
     FINISHED: "finished"
 };
 

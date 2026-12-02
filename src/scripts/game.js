@@ -3,16 +3,22 @@ const connectionStatus = document.getElementById("connection-status");
 const gameTitle = document.getElementById("game-title");
 const gameRound = document.getElementById("game-round");
 const eventButton = document.getElementById("event-btn");
+const pauseBanner = document.getElementById("pause-banner");
 
 eventButton.disabled = true;
 
 function updateGame(game) {
     window.classroomGame = game;
     gameTitle.textContent = game.name;
-    gameRound.textContent = game.status === "started"
-        ? `Round ${game.currentRound} of ${game.roundCount}`
-        : `Game status: ${game.status}`;
-    eventButton.disabled = game.status !== "started";
+    if (game.status === GAME_STATUS.STARTED) {
+        gameRound.textContent = `Round ${game.currentRound} of ${game.roundCount}`;
+    } else if (game.status === GAME_STATUS.PAUSED) {
+        gameRound.textContent = `Paused - round ${game.currentRound} of ${game.roundCount}`;
+    } else {
+        gameRound.textContent = `Game status: ${game.status}`;
+    }
+    pauseBanner.hidden = game.status !== GAME_STATUS.PAUSED;
+    eventButton.disabled = game.status !== GAME_STATUS.STARTED;
     window.dispatchEvent(new CustomEvent("classroom-message", {
         detail: { type: "game:state", payload: game }
     }));

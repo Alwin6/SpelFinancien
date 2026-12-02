@@ -187,6 +187,11 @@ small {
     color: #1e40af;
 }
 
+.status-paused {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
 .status-finished {
     background: #e5e7eb;
     color: #374151;

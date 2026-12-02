@@ -52,6 +52,22 @@
     border-color: var(--yes);
 }
 
+.pause-banner {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 2px solid #991b1b;
+    border-radius: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pause-banner[hidden] {
+    display: none;
+}
+
 .scenario-box {
     display: flex;
     flex: 1 0 auto;
