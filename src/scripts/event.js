@@ -87,6 +87,15 @@ async function initializeEvents() {
             eventChoices.querySelectorAll(".choice-btn").forEach(choiceButton => {
                 choiceButton.disabled = true;
             });
+        } else if (message.type === "game:state" && message.payload.status === "started") {
+            // Let the student finish an open event that was interrupted by a pause
+            const openChoices = eventChoices.querySelectorAll(".choice-btn");
+            if (openChoices.length > 0 && eventChoices.dataset.choiceSent !== "true") {
+                openChoices.forEach(choiceButton => {
+                    choiceButton.disabled = false;
+                });
+                eventButton.disabled = true;
+            }
         }
     });
 }
