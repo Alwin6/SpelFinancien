@@ -1,9 +1,16 @@
 const gameName = document.getElementById("game-name");
 const participantList = document.getElementById("participant-list");
 const overviewMessage = document.getElementById("overview-message");
+const playerInfo = document.getElementById("player-info");
+const playerName = document.getElementById("player-info-name");
 
 function fetchPlayerInfo() {
     return window.game?.participants ?? [];
+}
+
+function showPlayerInfo(participant) {
+    playerName.textContent = participant.name;
+    playerInfo.showModal();
 }
 
 function showOverview() {
@@ -22,6 +29,9 @@ function showOverview() {
 
     participants.forEach(participant => {
         const row = participantList.insertRow();
+        row.classList.add("participant-row");
+        row.addEventListener("click", () => showPlayerInfo(participant));
+
         row.insertCell().textContent = participant.id;
         row.insertCell().textContent = participant.name;
         row.insertCell().textContent = formatEuro(participant.balance);
