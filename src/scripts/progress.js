@@ -26,7 +26,7 @@ function showOverview() {
 
     gameName.textContent = window.game.name;
 
-    const participants = fetchPlayerInfo();
+    const participants = [...fetchPlayerInfo()].sort((a, b) => b.balance - a.balance);
     if (participants.length === 0) {
         overviewMessage.textContent = "No players found";
         return;
