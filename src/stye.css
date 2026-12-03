@@ -208,11 +208,19 @@ small {
     background: #f1f5f9;
 }
 
-.game-code{
+.table .participant-row {
+    cursor: pointer;
+}
+
+.table .participant-row:hover {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+.game-code {
     font-family: Consolas, monospace;
     font-size: 1.2rem;
     font-weight: 700;
-    letter-spacing:0.2em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
 }
 
