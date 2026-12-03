@@ -1,15 +1,24 @@
 const gameName = document.getElementById("game-name");
 const participantList = document.getElementById("participant-list");
 const overviewMessage = document.getElementById("overview-message");
+
 const playerInfo = document.getElementById("player-info");
 const playerName = document.getElementById("player-info-name");
+const playerDifference = document.getElementById("player-info-difference");
+const playerRank = document.getElementById("player-info-rank");
+const playerRound = document.getElementById("player-info-round");
 
 function fetchPlayerInfo() {
     return window.game?.participants ?? [];
 }
 
 function showPlayerInfo(participant) {
+    const participants = fetchPlayerInfo();
+
     playerName.textContent = participant.name;
+    playerDifference.textContent = formatEuro(participant.balance - window.game.startBalance);
+    playerRank.textContent = `${participants.filter(p => p.balance > participant.balance).length + 1} van ${participants.length}`;
+    playerRound.textContent = `${window.game.currentRound} van ${window.game.roundCount}`;
     playerInfo.showModal();
 }
 
