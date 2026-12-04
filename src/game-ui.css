@@ -78,6 +78,23 @@
     text-align: center;
 }
 
+.finished-banner {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 2px solid #270606;
+    border-radius: 12px;
+    background: #fee2e2;
+    color: #081268;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.finished-banner[hidden] {
+    display: none;
+}
+
+
 .game-name {
     margin: 0;
     color: var(--scenario);

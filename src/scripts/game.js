@@ -4,6 +4,7 @@ const gameTitle = document.getElementById("game-title");
 const gameRound = document.getElementById("game-round");
 const eventButton = document.getElementById("event-btn");
 const pauseBanner = document.getElementById("pause-banner");
+const finishBanner = document.getElementById("finish-banner");
 
 eventButton.disabled = true;
 
@@ -19,6 +20,7 @@ function updateGame(game) {
     }
     pauseBanner.hidden = game.status !== GAME_STATUS.PAUSED;
     eventButton.disabled = game.status !== GAME_STATUS.STARTED;
+    finishBanner.hidden = game.status !== GAME_STATUS.FINISHED;
     window.dispatchEvent(new CustomEvent("classroom-message", {
         detail: { type: "game:state", payload: game }
     }));

@@ -111,6 +111,10 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
             send(client, "server:error", { reason: "The game is paused by the teacher." });
             return;
         }
+        if (game.status === "finished") {
+            send(client, "server:error", { reason: "The game has been stopped by the teacher." });
+            return;
+        }
         if (game.status !== "started") {
             send(client, "server:error", { reason: "The game has not started yet." });
             return;
@@ -160,6 +164,11 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
         if (eventId === undefined || payload.eventId !== eventId || typeof payload.choiceId !== "string") {
             pendingEvents.delete(client.id);
             send(client, "server:error", { reason: "That choice is no longer active." });
+            return;
+        }
+
+        if (game.status !== "started") {
+            send(client, "server:error", { reason: "The game has been stopped by the teacher." });
             return;
         }
 
