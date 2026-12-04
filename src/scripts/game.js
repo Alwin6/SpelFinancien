@@ -3,6 +3,7 @@ const connectionStatus = document.getElementById("connection-status");
 const gameTitle = document.getElementById("game-title");
 const gameRound = document.getElementById("game-round");
 const eventButton = document.getElementById("event-btn");
+const finishBanner = document.getElementById("finish-banner");
 
 eventButton.disabled = true;
 
@@ -13,6 +14,7 @@ function updateGame(game) {
         ? `Round ${game.currentRound} of ${game.roundCount}`
         : `Game status: ${game.status}`;
     eventButton.disabled = game.status !== "started";
+    finishBanner.hidden = game.status !== "finished";
     window.dispatchEvent(new CustomEvent("classroom-message", {
         detail: { type: "game:state", payload: game }
     }));

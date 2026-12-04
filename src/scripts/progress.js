@@ -24,7 +24,9 @@ function showOverview() {
         return;
     }
 
-    gameName.textContent = window.game.name;
+    gameName.textContent = window.game.status === GAME_STATUS.FINISHED
+        ? `${window.game.name} (eindstand)`
+        : window.game.name;
 
     const participants = [...fetchPlayerInfo()].sort((a, b) => b.balance - a.balance);
     if (participants.length === 0) {
