@@ -197,6 +197,20 @@ function startGame() {
     showOverview(window.game);
 }
 
+function changeGameStatus(status) {
+    const previousStatus = window.game.status;
+    window.game.status = status;
+    if (!saveGame()) {
+        window.game.status = previousStatus;
+        const overviewError = document.getElementById("overview-error");
+        overviewError.textContent = "Could not save the game.";
+        overviewError.hidden = false;
+        return;
+    }
+    classroomHost?.broadcastState();
+    showOverview(window.game);
+}
+
 function newGame() {
     if (!confirm("Are you sure you want to create a new game? The current game will be deleted.")) return;
 
@@ -210,6 +224,13 @@ function newGame() {
     createSection.hidden = false;
 }
 
+function finishGame() {
+    if (!window.game || window.game.status !== GAME_STATUS.STARTED) return;
+    if (!confirm("Are you sure you want to end the game? Students can no longer make decisions.")) return;
+    changeGameStatus(GAME_STATUS.FINISHED);
+}
+
+
 function goToProgress() {
     window.open("progress.html");
 }
@@ -220,6 +241,7 @@ document.getElementById("save-changes-button").addEventListener("click", saveOve
 document.getElementById("new-button").addEventListener("click", newGame);
 document.getElementById("logout-button").addEventListener("click", logOut);
 document.getElementById("progress-button").addEventListener("click", goToProgress);
+document.getElementById("finish-button").addEventListener("click", finishGame);
 
 // If a game already exists, show the overview right away
 if (window.game) {
