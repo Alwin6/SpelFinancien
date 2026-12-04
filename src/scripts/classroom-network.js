@@ -107,6 +107,10 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
     }
 
     function handleEventRequest(client) {
+        if (game.status === "paused") {
+            send(client, "server:error", { reason: "The game is paused by the teacher." });
+            return;
+        }
         if (game.status === "finished") {
             send(client, "server:error", { reason: "The game has been stopped by the teacher." });
             return;
@@ -151,6 +155,11 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
     }
 
     function handleChoice(client, payload) {
+        if (game.status !== "started") {
+            send(client, "server:error", { reason: "The game is paused by the teacher. Wait until it resumes." });
+            return;
+        }
+
         const eventId = pendingEvents.get(client.id);
         if (eventId === undefined || payload.eventId !== eventId || typeof payload.choiceId !== "string") {
             pendingEvents.delete(client.id);

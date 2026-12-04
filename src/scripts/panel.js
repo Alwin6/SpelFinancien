@@ -81,6 +81,9 @@ function showOverview(game) {
     renderParticipants();
 
     document.getElementById("start-button").disabled = game.status !== GAME_STATUS.CREATED || !classroomHost;
+    document.getElementById("start-button").hidden = game.status !== GAME_STATUS.CREATED;
+    document.getElementById("pause-button").hidden = game.status !== GAME_STATUS.STARTED;
+    document.getElementById("resume-button").hidden = game.status !== GAME_STATUS.PAUSED;
 
     createSection.hidden = true;
     overviewSection.hidden = false;
@@ -197,6 +200,9 @@ function startGame() {
     showOverview(window.game);
 }
 
+/** Changes the game status, saves it and notifies the students.
+ * @param {GameStatus} status
+ */
 function changeGameStatus(status) {
     const previousStatus = window.game.status;
     window.game.status = status;
@@ -209,6 +215,18 @@ function changeGameStatus(status) {
     }
     classroomHost?.broadcastState();
     showOverview(window.game);
+}
+
+// BE-3: Teacher pauses the game to give an explanation
+function pauseGame() {
+    if (!window.game || window.game.status !== GAME_STATUS.STARTED) return;
+    changeGameStatus(GAME_STATUS.PAUSED);
+}
+
+// BE-4: Teacher resumes the game from the saved game state
+function resumeGame() {
+    if (!window.game || window.game.status !== GAME_STATUS.PAUSED) return;
+    changeGameStatus(GAME_STATUS.STARTED);
 }
 
 function newGame() {
@@ -237,6 +255,8 @@ function goToProgress() {
 
 form.addEventListener("submit", createGame);
 document.getElementById("start-button").addEventListener("click", startGame);
+document.getElementById("pause-button").addEventListener("click", pauseGame);
+document.getElementById("resume-button").addEventListener("click", resumeGame);
 document.getElementById("save-changes-button").addEventListener("click", saveOverviewChanges);
 document.getElementById("new-button").addEventListener("click", newGame);
 document.getElementById("logout-button").addEventListener("click", logOut);

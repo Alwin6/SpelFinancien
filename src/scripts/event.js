@@ -11,6 +11,7 @@ function showMessages(message, explanation = "") {
 function displayEvent(event, session) {
     eventDisplay.replaceChildren();
     eventChoices.replaceChildren();
+    delete eventChoices.dataset.choiceSent;
     showMessages("");
 
     const title = document.createElement("h2");
@@ -27,7 +28,9 @@ function displayEvent(event, session) {
             `choice-color-${(index % 4) + 1}`
         );
         button.textContent = choice.text;
+        button.disabled = window.classroomGame?.status === GAME_STATUS.PAUSED;
         button.addEventListener("click", () => {
+            eventChoices.dataset.choiceSent = "true";
             eventChoices.querySelectorAll(".choice-btn").forEach(choiceButton => {
                 choiceButton.disabled = true;
             });
@@ -70,6 +73,10 @@ async function initializeEvents() {
                 `De uitleg: ${message.payload.explanation}`
             );
             eventButton.disabled = window.classroomGame.status !== "started";
+        } else if (message.type === "server:error" && window.classroomGame.status === GAME_STATUS.PAUSED) {
+            // The teacher keeps an open event during a pause, so keep it on screen
+            delete eventChoices.dataset.choiceSent;
+            showMessages(message.payload.reason);
         } else if (message.type === "server:error") {
             eventDisplay.replaceChildren();
             eventChoices.replaceChildren();
@@ -77,6 +84,18 @@ async function initializeEvents() {
             eventButton.disabled = window.classroomGame.status !== "started";
         } else if (message.type === "game:state" && message.payload.status !== "started") {
             eventButton.disabled = true;
+            eventChoices.querySelectorAll(".choice-btn").forEach(choiceButton => {
+                choiceButton.disabled = true;
+            });
+        } else if (message.type === "game:state" && message.payload.status === "started") {
+            // Let the student finish an open event that was interrupted by a pause
+            const openChoices = eventChoices.querySelectorAll(".choice-btn");
+            if (openChoices.length > 0 && eventChoices.dataset.choiceSent !== "true") {
+                openChoices.forEach(choiceButton => {
+                    choiceButton.disabled = false;
+                });
+                eventButton.disabled = true;
+            }
         }
     });
 }
