@@ -27,6 +27,11 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
         throw new Error("Create a game before starting its room.");
     }
 
+    game.goals = window.createDefaultGoals();
+    if (!window.saveGame()) {
+        throw new Error("Could not save the game's goals.");
+    }
+
     const response = await fetch("events.json");
     if (!response.ok) {
         throw new Error(`Could not load game events (status ${response.status}).`);
@@ -81,7 +86,10 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
                 participant = {
                     id: window.createId(),
                     name,
-                    balance: game.startBalance
+                    balance: game.startBalance,
+                    points: 0,
+                    purchasedGoals: [],
+                    selectedGoals: []
                 };
                 game.participants.push(participant);
                 if (!window.saveGame()) {
@@ -101,7 +109,8 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
                 name: game.name,
                 status: game.status,
                 currentRound: game.currentRound,
-                roundCount: game.roundCount
+                roundCount: game.roundCount,
+                goals: game.goals
             }
         });
     }
@@ -246,6 +255,96 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
         });
     }
 
+    function handleGoalPurchase(client, payload) {
+        if (game.status !== "started") {
+            send(client, "server:error", { reason: "Goals can only be bought while the game is started." });
+            return;
+        }
+
+        const goals = payload.goalIds.map(id => game.goals.find(goal => goal.id === id));
+
+        const participantId = participantByClient.get(client.id);
+        const participant = game.participants.find(candidate => candidate.id === participantId);
+        if (goals.some(goal =>
+            participant.purchasedGoals.includes(goal.id) || !participant.selectedGoals.includes(goal.id)
+        )) {
+            send(client, "server:error", { reason: "Goals must be selected and not already bought." });
+            return;
+        }
+
+        const cost = goals.reduce((total, goal) => total + goal.price, 0);
+        if (participant.balance < cost) {
+            send(client, "server:error", { reason: "You don't have enough money to buy these goals." });
+            return;
+        }
+
+        const awardedPoints = goals.reduce((total, goal) => total + goal.points, 0);
+        const previousBalance = participant.balance;
+        const previousPoints = participant.points || 0;
+        const previousPurchases = [...participant.purchasedGoals];
+        participant.balance -= cost;
+        participant.points = previousPoints + awardedPoints;
+        participant.purchasedGoals = [...previousPurchases, ...goals.map(goal => goal.id)];
+        if (!window.saveGame()) {
+            participant.balance = previousBalance;
+            participant.points = previousPoints;
+            participant.purchasedGoals = previousPurchases;
+            send(client, "server:error", { reason: "The teacher could not save your goal purchase." });
+            return;
+        }
+
+        onChange(game);
+        send(client, "goal:purchase-result", {
+            balance: participant.balance,
+            points: participant.points,
+            purchasedGoals: participant.purchasedGoals
+        });
+    }
+
+    function handleGetSelectedGoals(client) {
+        const participant = game.participants.find(candidate => candidate.id === participantByClient.get(client.id));
+        const selectedGoals = [...new Set([
+            ...(participant.selectedGoals || []),
+            ...(participant.purchasedGoals || [])
+        ])];
+        send(client, "goal:selection", { goalIds: selectedGoals, saved: false });
+    }
+
+    function handleSetSelectedGoals(client, payload) {
+        const goalIds = payload.goalIds;
+        if (goalIds.some(id => !game.goals.some(goal => goal.id === id))) {
+            send(client, "server:error", { reason: "The selected goals are invalid." });
+            return;
+        }
+
+        const participantId = participantByClient.get(client.id);
+        const participant = game.participants.find(candidate => candidate.id === participantId);
+        if ((participant.purchasedGoals || []).some(id => !goalIds.includes(id))) {
+            send(client, "server:error", { reason: "Purchased goals must remain selected." });
+            return;
+        }
+        if (goalIds.length > 3
+            && goalIds.some(id => !(participant.purchasedGoals || []).includes(id))) {
+            send(client, "server:error", { reason: "You cannot select more than three goals." });
+            return;
+        }
+
+        const previousSelection = participant.selectedGoals;
+        participant.selectedGoals = [...goalIds];
+        if (!window.saveGame()) {
+            if (previousSelection === undefined) {
+                delete participant.selectedGoals;
+            } else {
+                participant.selectedGoals = previousSelection;
+            }
+            send(client, "server:error", { reason: "The teacher could not save your selected goals." });
+            return;
+        }
+
+        onChange(game);
+        send(client, "goal:selection", { goalIds: participant.selectedGoals, saved: true });
+    }
+
     server.on("connection", client => {
         onStatus(`${server.clients.size} student(s) connected.`);
         client.on("close", () => {
@@ -275,6 +374,12 @@ export async function startClassroomHost({ onStatus = () => {}, onChange = () =>
             handleEventRequest(client);
         } else if (message.type === "student:choose") {
             handleChoice(client, message.payload);
+        } else if (message.type === "student:buy-goals") {
+            handleGoalPurchase(client, message.payload);
+        } else if (message.type === "student:get-selected-goals") {
+            handleGetSelectedGoals(client);
+        } else if (message.type === "student:set-selected-goals") {
+            handleSetSelectedGoals(client, message.payload);
         } else {
             send(client, "server:error", { reason: "That message type is not supported." });
         }

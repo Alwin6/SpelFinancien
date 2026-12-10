@@ -245,6 +245,33 @@
     margin: 0;
 }
 
+.buy-goals-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.buy-goal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--scenario);
+    border-radius: 0.75rem;
+    background: #ffffff;
+}
+
+.buy-goal-details {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.buy-goal-item button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 .goal-dialog h3 {
     margin-bottom: 0.5rem;
 }
@@ -303,6 +330,11 @@
     }
 
     .goal-dialog-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .buy-goal-item {
         align-items: flex-start;
         flex-direction: column;
     }

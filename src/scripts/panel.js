@@ -49,6 +49,7 @@ function createGame(event) {
         roundCount: roundCount,
         currentRound: 0,
         createdAt: new Date().toISOString(),
+        goals: window.createDefaultGoals(),
         participants: []
     };
 
@@ -103,7 +104,9 @@ function renderParticipants() {
         name.textContent = participant.name;
         const balance = document.createElement("td");
         balance.textContent = formatEuro(participant.balance);
-        row.append(number, name, balance);
+        const points = document.createElement("td");
+        points.textContent = participant.points;
+        row.append(number, name, balance, points);
         list.appendChild(row);
     });
 }

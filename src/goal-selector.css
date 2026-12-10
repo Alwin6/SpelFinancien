@@ -35,3 +35,11 @@
 .goal-box[aria-pressed="true"] {
     background: #dceeff;
 }
+
+.goal-box.goal-box-purchased[aria-pressed="true"] {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #14532d;
+    cursor: default;
+    opacity: 1;
+}

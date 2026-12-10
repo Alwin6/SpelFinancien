@@ -18,8 +18,10 @@
                 <span id="game-round" class="round-label"></span>
             </div>
             <div class="top-bar-actions">
-                <div class="money">Balance: <span id="points">€0.00</span></div>
+                <div class="money">Balance: <span id="balance">€0.00</span></div>
+                <div class="money">Points: <span id="student-points">0</span></div>
                 <button type="button" id="open-goals" class="big-btn btn-yes">Choose goals</button>
+                <button type="button" id="open-buy-goals" class="big-btn btn-yes">Buy goals</button>
                 <button type="button" id="logout-button" class="big-btn btn-no">Exit</button>
             </div>
         </header>
@@ -55,7 +57,17 @@
             <section id="goal-window" aria-label="Goals">
                 <div id="goals" aria-label="Select goals"></div>
             </section>
+            <p id="selection-status" role="status" aria-live="polite"></p>
             <button id="confirm" type="button" class="big-btn btn-yes">Confirm goals</button>
+        </dialog>
+
+        <dialog id="buy-goals-dialog" class="goal-dialog buy-goals-dialog" aria-labelledby="buy-goals-title">
+            <div class="goal-dialog-header">
+                <h2 id="buy-goals-title">Buy your selected goals</h2>
+                <button type="button" id="close-buy-goals" class="big-btn btn-no">Close</button>
+            </div>
+            <p id="buy-goals-status" role="status" aria-live="polite"></p>
+            <div id="buy-goals-list" class="buy-goals-list" aria-label="Selected goals to buy"></div>
         </dialog>
     </main>
 

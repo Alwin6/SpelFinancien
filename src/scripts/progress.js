@@ -28,7 +28,7 @@ function showOverview() {
         ? `${window.game.name} (eindstand)`
         : window.game.name;
 
-    const participants = [...fetchPlayerInfo()].sort((a, b) => b.balance - a.balance);
+    const participants = [...fetchPlayerInfo()].sort((a, b) => b.points - a.points);
     if (participants.length === 0) {
         overviewMessage.textContent = "No players found";
         return;
@@ -40,9 +40,10 @@ function showOverview() {
         row.addEventListener("click", () => showPlayerInfo(participant));
 
         row.insertCell().textContent = participant.id;
-        row.insertCell().textContent = `${participants.filter(p => p.balance > participant.balance).length + 1} van ${participants.length}`;
+        row.insertCell().textContent = `${participants.filter(p => p.points > participant.points).length + 1} van ${participants.length}`;
         row.insertCell().textContent = participant.name;
         row.insertCell().textContent = formatEuro(participant.balance);
+        row.insertCell().textContent = participant.points;
     });
 }
 document.getElementById("return-button").addEventListener("click", () => window.close());

@@ -45,7 +45,10 @@ window.classroomSessionReady = (async () => {
                 if (message.type === "game:state") {
                     updateGame(message.payload);
                 } else if (message.type === "event:result") {
-                    document.getElementById("points").textContent = formatEuro(message.payload.balance);
+                    document.getElementById("balance").textContent = formatEuro(message.payload.balance);
+                } else if (message.type === "goal:purchase-result") {
+                    document.getElementById("balance").textContent = formatEuro(message.payload.balance);
+                    document.getElementById("student-points").textContent = message.payload.points;
                 }
                 window.dispatchEvent(new CustomEvent("classroom-message", { detail: message }));
             }
@@ -53,9 +56,19 @@ window.classroomSessionReady = (async () => {
 
         saveUser({ ...student, id: session.participant.id });
         document.getElementById("student-name-display").textContent = session.participant.name;
-        document.getElementById("points").textContent = formatEuro(session.participant.balance);
+        document.getElementById("balance").textContent = formatEuro(session.participant.balance);
+        document.getElementById("student-points").textContent = session.participant.points;
+        window.goalSelector?.setGoals(session.game.goals);
+        window.goalSelector?.setPurchasedGoals(session.participant.purchasedGoals);
+        const selectedGoalsLoaded = window.goalSelector?.setGoalsSelection(session.participant.selectedGoals);
+        if (selectedGoalsLoaded) {
+            window.goalSelector.confirmedGoals = window.goalSelector.getSelectedGoals();
+        }
         updateGame(session.game);
         window.classroomSession = session;
+        if (!selectedGoalsLoaded) {
+            session.send("student:get-selected-goals");
+        }
         window.addEventListener("beforeunload", () => session.close(), { once: true });
         return session;
     } catch (error) {

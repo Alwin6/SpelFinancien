@@ -6,8 +6,9 @@ const USER_KEY = "financialGameUser";
 /**
  * @typedef {"created" | "started" | "paused" | "finished"} GameStatus
  * @typedef {"student" | "teacher"} GameRole
- * @typedef {{id: string, name: string, balance: number}} Participant
- * @typedef {{id: string, code: string, name: string, status: GameStatus, startBalance: number, roundCount: number, currentRound: number, createdAt: string, participants: Participant[]}} Game
+ * @typedef {{id: string, name: string, price: number, points: number}} Goal
+ * @typedef {{id: string, name: string, balance: number, points: number, purchasedGoals?: string[], selectedGoals?: string[]}} Participant
+ * @typedef {{id: string, code: string, name: string, status: GameStatus, startBalance: number, roundCount: number, currentRound: number, createdAt: string, goals: Goal[], participants: Participant[]}} Game
  * @typedef {{role: GameRole, id?: string, name: string}} User
  */
 
@@ -25,6 +26,20 @@ const GAME_ROLE = {
     STUDENT: "student",
     TEACHER: "teacher"
 }
+
+/** @returns {Goal[]} Returns a default goal list. */
+function createDefaultGoals() {
+    return Array.from({ length: 19 }, (_, index) => {
+        const number = index + 1;
+        return {
+            id: `sample-${number}`,
+            name: `Example goal ${number}`,
+            price: number * 10,
+            points: number * 2
+        };
+    });
+}
+window.createDefaultGoals = createDefaultGoals;
 
 /** @returns {boolean} Whether the game was saved successfully. */
 function saveGame() {

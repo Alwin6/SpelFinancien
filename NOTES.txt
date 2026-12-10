@@ -1,2 +1,0 @@
-Voor de events moet een manier komen om meer complexe acties te doen dan alleen maar punten te geven
-Hoe gaan we het netwerk gedeelte doen, aka hoe de communicate tussen de docent(laptop) en de leerlingen(tablets) 
